@@ -282,11 +282,24 @@ describe("pureui R16 context-menu unified import (AC-002 + AC-005 / TC-009)", ()
 });
 
 describe("pureui version bump (AC-010 / TC-014)", () => {
-  // AC-010 - behavior: the pureui package version is the R16 minor bump 0.14.0.
-  it("should set the pureui package.json version to 0.14.0", () => {
+  // AC-010 - side-effect contract: the 0.14.0 release this R16 hoist shipped in
+  // must never regress. Asserted monotonically (>= 0.14.0) so each later
+  // extraction's own minor bump keeps this green; the exact current-version pin
+  // lives with whichever ticket owns the latest bump.
+  it("should keep the pureui version at or above the 0.14.0 R16 release", () => {
     const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
       version?: string;
     };
-    expect(pkg.version).toBe("0.14.0");
+
+    const toParts = (v: string): number[] =>
+      v.split(".").map((n) => Number.parseInt(n, 10));
+    const [maj, min, patch] = toParts(pkg.version ?? "0.0.0");
+    const [fMaj, fMin, fPatch] = toParts("0.14.0");
+    const atLeastFloor =
+      maj > fMaj ||
+      (maj === fMaj && min > fMin) ||
+      (maj === fMaj && min === fMin && patch >= fPatch);
+
+    expect(atLeastFloor).toBe(true);
   });
 });
