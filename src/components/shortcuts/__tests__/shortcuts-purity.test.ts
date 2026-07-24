@@ -115,13 +115,24 @@ describe("pureui shortcut components purity (AC-003 / TC-002)", () => {
 });
 
 describe("pureui version bump (AC-009)", () => {
-  // AC-009 - side-effect contract: the minor bump to 0.13.0 is what the apps
-  // pin their @pziel/pureui dependency to.
-  it("should have bumped the pureui version to 0.13.0", () => {
+  // AC-009 - side-effect contract: the 0.13.0 release this shortcuts hoist shipped
+  // in must never regress. Asserted monotonically (>= 0.13.0) so each later
+  // extraction's own minor bump keeps this green; the exact current-version pin
+  // lives with whichever ticket owns the latest bump (R16 -> 0.14.0).
+  it("should keep the pureui version at or above the 0.13.0 shortcuts release", () => {
     const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
       version: string;
     };
 
-    expect(pkg.version).toBe("0.13.0");
+    const toParts = (v: string): number[] =>
+      v.split(".").map((n) => Number.parseInt(n, 10));
+    const [maj, min, patch] = toParts(pkg.version);
+    const [fMaj, fMin, fPatch] = toParts("0.13.0");
+    const atLeastFloor =
+      maj > fMaj ||
+      (maj === fMaj && min > fMin) ||
+      (maj === fMaj && min === fMin && patch >= fPatch);
+
+    expect(atLeastFloor).toBe(true);
   });
 });
