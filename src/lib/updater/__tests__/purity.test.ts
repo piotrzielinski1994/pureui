@@ -216,6 +216,17 @@ describe("pureui barrel exports (AC-001)", () => {
   it("should re-export FALLBACK_VERSION as 'dev' from @/index", () => {
     expect(api.FALLBACK_VERSION).toBe("dev");
   });
+
+  // R19 AC-001 / TC-001 - behavior: the two hoisted browser-default guard
+  // functions resolve from the barrel as callable functions.
+  it("should re-export installBrowserDefaultGuards as a function from @/index", () => {
+    expect(typeof api.installBrowserDefaultGuards).toBe("function");
+  });
+
+  // R19 AC-001 / TC-001 - behavior: the reserved-shortcut predicate resolves from the barrel.
+  it("should re-export isReservedBrowserShortcut as a function from @/index", () => {
+    expect(typeof api.isReservedBrowserShortcut).toBe("function");
+  });
 });
 
 describe("pureui R16 barrel exports (AC-001 / TC-001)", () => {

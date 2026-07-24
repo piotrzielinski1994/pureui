@@ -84,6 +84,10 @@ export type {
   UpdatesSectionProps,
 } from "@/components/updater/updates-section";
 export { UpdatesSection } from "@/components/updater/updates-section";
+export {
+  installBrowserDefaultGuards,
+  isReservedBrowserShortcut,
+} from "@/lib/browser/browser-defaults";
 export { useIsMobile } from "@/lib/responsive/use-is-mobile";
 export { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 export type { SettingsStore } from "@/lib/settings/store";
