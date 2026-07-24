@@ -79,6 +79,11 @@ export {
   useThemeOptional,
   useThemeToggle,
 } from "@/components/theme/theme-context";
+export type {
+  UpdateNotify,
+  UpdatesSectionProps,
+} from "@/components/updater/updates-section";
+export { UpdatesSection } from "@/components/updater/updates-section";
 export { useIsMobile } from "@/lib/responsive/use-is-mobile";
 export { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 export type { SettingsStore } from "@/lib/settings/store";
