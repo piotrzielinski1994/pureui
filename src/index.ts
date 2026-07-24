@@ -96,6 +96,8 @@ export { toCodeMirrorKey } from "@/lib/shortcuts/to-codemirror-key";
 export { useActionHotkeys } from "@/lib/shortcuts/use-action-hotkeys";
 export type { FolderPicker } from "@/lib/tauri/folder-picker";
 export { createNoopFolderPicker } from "@/lib/tauri/folder-picker";
+export type { LogSink, LogSinkLevel } from "@/lib/tauri/log-sink";
+export { createNoopLogSink } from "@/lib/tauri/log-sink";
 export { applyThemeVars } from "@/lib/theme/apply-vars";
 export { cycleThemeMode } from "@/lib/theme/cycle-mode";
 export type {
