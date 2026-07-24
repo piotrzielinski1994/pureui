@@ -27,6 +27,78 @@ const UPDATER_SOURCE_FILES = [
   "lib/updater/updater-context.tsx",
 ];
 
+// R16: the three hoisted primitives' 11 public VALUE members that the barrel
+// must re-export (AC-001 / TC-001).
+const R16_BARREL_MEMBERS = [
+  "ScrollArea",
+  "ScrollBar",
+  "Tabs",
+  "TabsList",
+  "TabsTrigger",
+  "TabsContent",
+  "tabsListVariants",
+  "ContextMenu",
+  "ContextMenuTrigger",
+  "ContextMenuContent",
+  "ContextMenuItem",
+  "ContextMenuSeparator",
+];
+
+// R16 AC-002 / TC-002: pureui's pre-R16 declared dependency set. The three new
+// primitives use ONLY already-shipped deps (radix-ui + class-variance-authority
+// + cn), so R16 must add NO new production/dev/peer dependency name beyond this
+// baseline. (Version-string bumps to existing entries are allowed; new keys are
+// not.)
+const PRE_R16_DEPENDENCY_NAMES = [
+  // dependencies
+  "@radix-ui/react-dialog",
+  "@radix-ui/react-slot",
+  "@tanstack/hotkeys",
+  "@tanstack/react-hotkeys",
+  "class-variance-authority",
+  "clsx",
+  "cmdk",
+  "lucide-react",
+  "radix-ui",
+  "react-resizable-panels",
+  "tailwind-merge",
+  // devDependencies
+  "@biomejs/biome",
+  "@storybook/addon-a11y",
+  "@storybook/addon-docs",
+  "@storybook/react-vite",
+  "@tailwindcss/vite",
+  "@testing-library/jest-dom",
+  "@testing-library/react",
+  "@testing-library/user-event",
+  "@types/node",
+  "@types/react",
+  "@types/react-dom",
+  "@typescript/typescript6",
+  "@vitejs/plugin-react",
+  "@vitest/coverage-v8",
+  "jsdom",
+  "react",
+  "react-dom",
+  "storybook",
+  "tailwindcss",
+  "tw-animate-css",
+  "typescript",
+  "vite",
+  "vite-plugin-dts",
+  "vitest",
+  // peerDependencies
+  "@vitejs/plugin-react",
+  "react",
+  "react-dom",
+  "vite",
+  "vitest",
+];
+
+// R16 AC-005 / TC-009 + AC-002: the reconciled context-menu module. It must use
+// the unified `radix-ui` namespace, NOT the split package puredeck used.
+const CONTEXT_MENU_MODULE = "components/context-menu/context-menu.tsx";
+
 // Recursively collect every non-test source module under src (skip test files,
 // story files, and the vitest setup dir - those legitimately mention the
 // forbidden names in fakes/comments/strings; AC-002 is about production source).
@@ -143,5 +215,78 @@ describe("pureui barrel exports (AC-001)", () => {
   // AC-001 - behavior: the FALLBACK_VERSION sentinel is re-exported from the barrel.
   it("should re-export FALLBACK_VERSION as 'dev' from @/index", () => {
     expect(api.FALLBACK_VERSION).toBe("dev");
+  });
+});
+
+describe("pureui R16 barrel exports (AC-001 / TC-001)", () => {
+  const api = barrel as Record<string, unknown>;
+
+  // AC-001 - behavior: all 11 hoisted-primitive VALUE members resolve from the barrel.
+  it("should re-export every R16 primitive member from @/index", () => {
+    const missing = R16_BARREL_MEMBERS.filter(
+      (name) => api[name] === undefined,
+    );
+    expect(missing).toEqual([]);
+  });
+
+  // AC-004 - behavior: tabsListVariants is a callable cva, the rest are components.
+  it("should export tabsListVariants as a callable cva from the barrel", () => {
+    expect(typeof api.tabsListVariants).toBe("function");
+  });
+});
+
+describe("pureui R16 no-new-dependency (AC-002 / TC-002)", () => {
+  // AC-002 - behavior: package.json declares no dependency name beyond its
+  // pre-R16 set (the three modules only use already-shipped radix-ui +
+  // class-variance-authority + cn).
+  it("should declare no new dependency name versus the pre-R16 baseline", () => {
+    const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+    };
+    const declared = new Set([
+      ...Object.keys(pkg.dependencies ?? {}),
+      ...Object.keys(pkg.devDependencies ?? {}),
+      ...Object.keys(pkg.peerDependencies ?? {}),
+    ]);
+    const allowed = new Set(PRE_R16_DEPENDENCY_NAMES);
+
+    const added = [...declared].filter((name) => !allowed.has(name));
+    expect(added).toEqual([]);
+  });
+
+  // AC-002 - behavior: radix-ui + class-variance-authority stay declared so the
+  // three modules resolve without a new dep.
+  it("should still declare radix-ui and class-variance-authority as dependencies", () => {
+    const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    const deps = pkg.dependencies ?? {};
+    expect(deps["radix-ui"]).toBeDefined();
+    expect(deps["class-variance-authority"]).toBeDefined();
+  });
+});
+
+describe("pureui R16 context-menu unified import (AC-002 + AC-005 / TC-009)", () => {
+  // AC-005 - side-effect-contract: the context-menu module imports the primitive
+  // via the unified `radix-ui` namespace, never the split package.
+  it("should have the context-menu module import from radix-ui, not @radix-ui/react-context-menu", () => {
+    const modulePath = resolve(srcDir, CONTEXT_MENU_MODULE);
+    const source = readFileSync(modulePath, "utf8");
+    const specifiers = importedSpecifiers(source);
+
+    expect(specifiers).toContain("radix-ui");
+    expect(specifiers).not.toContain("@radix-ui/react-context-menu");
+  });
+});
+
+describe("pureui version bump (AC-010 / TC-014)", () => {
+  // AC-010 - behavior: the pureui package version is the R16 minor bump 0.14.0.
+  it("should set the pureui package.json version to 0.14.0", () => {
+    const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+      version?: string;
+    };
+    expect(pkg.version).toBe("0.14.0");
   });
 });

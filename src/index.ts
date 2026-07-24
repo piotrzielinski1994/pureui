@@ -18,6 +18,13 @@ export type {
 } from "@/components/command-palette/command-palette";
 export { CommandPalette } from "@/components/command-palette/command-palette";
 export {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/context-menu/context-menu";
+export {
   Dialog,
   DialogClose,
   DialogContent,
@@ -35,6 +42,7 @@ export {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/resizable/resizable";
+export { ScrollArea, ScrollBar } from "@/components/scroll-area/scroll-area";
 export {
   Select,
   SelectContent,
@@ -57,6 +65,13 @@ export type {
   ShortcutsSectionProps,
 } from "@/components/shortcuts/shortcuts-section";
 export { ShortcutsSection } from "@/components/shortcuts/shortcuts-section";
+export {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  tabsListVariants,
+} from "@/components/tabs/tabs";
 export type { ThemeContextValue } from "@/components/theme/theme-context";
 export {
   ThemeProvider,
