@@ -10,7 +10,6 @@ Radix-based composed components. Previewed with Storybook.
 ## Prerequisites
 
 - **Node.js** - version pinned in [.nvmrc](.nvmrc). Run `nvm use` before any npm command.
-- **npm** (this repo is outside `~/projects/as24/`).
 
 ## Setup
 

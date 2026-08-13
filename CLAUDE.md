@@ -46,7 +46,7 @@ routes, no Tauri, no runtime.
 
 ## Before committing
 
-- Check whether the change drifts [README.md](README.md) or this file (new script, renamed module, new convention, removed reference) and update in the same change. Each fact lives in exactly one place: README = human onboarding (setup, commands, layout); CLAUDE.md = agent working rules (conventions, gotchas, invariants).
+- Check whether the change drifts [README.md](README.md) or this file (new script, renamed module, new convention, removed reference) and update in the same change. Each fact lives in exactly one place: README = human onboarding (what it is, setup, commands, layout) - no agent-facing internals; CLAUDE.md = agent working rules (conventions, gotchas, build/architecture internals, invariants).
 
 ## TDD
 
