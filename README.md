@@ -22,32 +22,8 @@ npm install
 
 | Command | Description |
 | --- | --- |
-| `npm run build` | Typecheck + build the library to `dist/` (ESM `index.js` + `index.d.ts` + `styles/theme.css`). |
-| `npm run dev` | Rebuild the library on change (`vite build --watch`). |
-| `npm run storybook` | Component workshop at http://localhost:6006. |
-| `npm run build-storybook` | Static Storybook build (`storybook-static/`). |
-| `npm run lint` | Biome check (lint + format + import sort). |
-| `npm run lint:fix` | Biome check with safe autofixes applied. |
-| `npm run typecheck` | `tsc --noEmit`. |
-| `npm run format` | Biome format write. |
-| `npm test` | Behavior tests (Vitest, run once). |
-| `npm run test:watch` | Vitest in watch mode. |
-
-## Layout
-
-```
-src/
-  index.ts              public barrel (Button, buttonVariants, cn, types)
-  components/<name>/     one folder per component: <name>.tsx, <name>.stories.tsx, __tests__/
-  lib/utils.ts          cn() class-merge helper
-  styles/theme.css      shared design tokens (oklch, no-radius)
-  test/setup.ts         Vitest + Testing Library setup
-docs/
-  design.md             shared visual contract
-  composed-components.md the component composition rule (read before building)
-  adr.md, learnings.md
-.storybook/             Storybook (react-vite) config
-```
+| `npm run storybook` | Run the component workshop in development (http://localhost:6006). |
+| `npm run build` | Build the library bundle to `dist/` (ESM `index.js` + `index.d.ts` + `styles/theme.css`). |
 
 ## Consuming from an app
 
