@@ -17,6 +17,7 @@ routes, no Tauri, no runtime.
 ## Components (the core rule)
 
 - **Every component is composed - Radix-style.** Compound parts + context, `asChild`/`Slot` for polymorphism, `cva` variants, `className` merged last via `cn`. This is mandatory and detailed in [docs/composed-components.md](docs/composed-components.md). Read it before building any component.
+- **Panes (tmux-like splits) are shared here, apps keep only their context glue.** Pure state + ops generic over a per-pane app state `S` in [src/lib/workspace/panes.ts](src/lib/workspace/panes.ts); `PaneSplit` / `PaneLayoutView` / `Pane` + `usePane` / `useIsPaneFocused` / `useIsPaneDimmed` in [src/components/panes/panes.tsx](src/components/panes/panes.tsx); `PANE_SHORTCUT_ACTIONS` + `runPaneAction` (moves DOM focus via `focusPaneElement`) in [src/lib/workspace/pane-actions.ts](src/lib/workspace/pane-actions.ts). Apps spread `PANE_SHORTCUT_ACTIONS` into their registry and implement `PaneActionApi`, so ids, defaults and behaviour stay identical. When a feature is not app-specific, build it here first, then consume it in the apps.
 - **Reach for a shadcn/Radix primitive first** (`npx shadcn add <name>`, config in [components.json](components.json)); strip its `rounded-*`.
 
 ## UI / design

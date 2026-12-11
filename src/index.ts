@@ -37,6 +37,15 @@ export {
   DialogTrigger,
 } from "@/components/dialog/dialog";
 export { Input } from "@/components/input/input";
+export type { PaneContextValue } from "@/components/panes/panes";
+export {
+  Pane,
+  PaneLayoutView,
+  PaneSplit,
+  useIsPaneDimmed,
+  useIsPaneFocused,
+  usePane,
+} from "@/components/panes/panes";
 export {
   ResizableHandle,
   ResizablePanel,
@@ -155,6 +164,18 @@ export type {
 export { createNoopWindowController } from "@/lib/window/window-controller";
 export { dragOverlayLabel } from "@/lib/workspace/drag-overlay-label";
 export type {
+  PaneActionApi,
+  PaneActionId,
+  PaneShortcutAction,
+} from "@/lib/workspace/pane-actions";
+export {
+  isPaneActionId,
+  PANE_ACTION_IDS,
+  PANE_SHORTCUT_ACTIONS,
+  runPaneAction,
+} from "@/lib/workspace/pane-actions";
+export { focusPaneElement } from "@/lib/workspace/pane-focus";
+export type {
   PanelLayout,
   PanelResizeTarget,
 } from "@/lib/workspace/panel-resize";
@@ -163,3 +184,35 @@ export {
   resolveFocusedPanel,
   stepLayout,
 } from "@/lib/workspace/panel-resize";
+export type {
+  Pane as PaneModel,
+  PaneDirection,
+  PaneLayout,
+  PaneRect,
+  PanesState,
+  SplitOrientation,
+} from "@/lib/workspace/panes";
+export {
+  clampRatio,
+  closeAllTabs as closePaneAllTabs,
+  closeOtherTabs as closePaneOtherTabs,
+  closeTab as closePaneTab,
+  focusedPane,
+  focusPane,
+  MAIN_PANE_ID,
+  mergePanes,
+  openTab as openPaneTab,
+  paneCount,
+  paneIds,
+  paneInDirection,
+  paneRects,
+  panesWithTab,
+  removePane,
+  removeTabEverywhere,
+  setPaneState,
+  setPaneTabs,
+  setSplitRatio,
+  singlePane,
+  splitPane,
+  updatePane,
+} from "@/lib/workspace/panes";
