@@ -57,7 +57,7 @@ jobs:
 
       - name: Setup Node via mise
         if: ${{ inputs.use-mise }}
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
