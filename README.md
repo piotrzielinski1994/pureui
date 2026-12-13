@@ -101,6 +101,26 @@ export default createVitestConfig({ appUrl: import.meta.url });
 dependencies - only apps that import `./vite`/`./vitest` need them installed. `components.json`
 is not shareable (shadcn has no `extends`); keep it copied per app.
 
+## Consuming the release workflow
+
+`pureui` also hosts the reusable Tauri release workflow
+([.github/workflows/tauri-release.yml](.github/workflows/tauri-release.yml)): a 3-OS
+`tauri-action` build into a draft GitHub Release (tags with `-rc`/`-alpha`/`-beta` are
+pre-releases), then delta patches from the app's `src-tauri/patchgen`. An app calls it from
+its own `workflow_dispatch`:
+
+```yaml
+jobs:
+  release:
+    uses: piotrzielinski1994/pureui/.github/workflows/tauri-release.yml@main
+    with:
+      tag: ${{ inputs.tag }}
+      releaseName: ${{ inputs.releaseName }}
+      use-mise: true                            # optional: Node from mise.toml, not .nvmrc
+      prebuild-script: scripts/ci-prebuild.sh   # optional: called with runner.os
+    secrets: inherit
+```
+
 ## Building components
 
 Read [docs/composed-components.md](docs/composed-components.md) and
