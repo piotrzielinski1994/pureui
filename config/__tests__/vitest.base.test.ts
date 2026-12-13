@@ -1,7 +1,11 @@
 /// <reference types="vitest/config" />
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createVitestConfig } from "../vitest.base";
 
-const appUrl = "file:///tmp/fakeapp/vitest.config.ts";
+const appDir = join(tmpdir(), "fakeapp");
+const appUrl = pathToFileURL(join(appDir, "vitest.config.ts")).href;
 
 describe("createVitestConfig", () => {
   it("should enable globals+jsdom, default include to src test files, and alias @->src when only appUrl is given", () => {
@@ -19,7 +23,7 @@ describe("createVitestConfig", () => {
     const atAlias =
       alias && !Array.isArray(alias) ? Reflect.get(alias, "@") : undefined;
     expect(typeof atAlias).toBe("string");
-    expect(String(atAlias).endsWith("/tmp/fakeapp/src")).toBe(true);
+    expect(atAlias).toBe(join(appDir, "src"));
   });
 
   it("should use the supplied setupFiles, include, and inlineDeps when overrides are provided", () => {

@@ -1,7 +1,11 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { UserConfig } from "vite";
 import { createTauriViteConfig } from "../vite.base";
 
-const appUrl = "file:///tmp/fakeapp/vite.config.ts";
+const appDir = join(tmpdir(), "fakeapp");
+const appUrl = pathToFileURL(join(appDir, "vite.config.ts")).href;
 
 const hasName = (plugin: unknown): plugin is { name: string } =>
   typeof plugin === "object" &&
@@ -43,7 +47,7 @@ describe("createTauriViteConfig", () => {
 
     const atAlias = readAtAlias(config);
     expect(typeof atAlias).toBe("string");
-    expect(String(atAlias).endsWith("/tmp/fakeapp/src")).toBe(true);
+    expect(atAlias).toBe(join(appDir, "src"));
 
     const ignored = config.server?.watch?.ignored;
     expect(Array.isArray(ignored)).toBe(true);
