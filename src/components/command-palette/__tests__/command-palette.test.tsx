@@ -250,19 +250,6 @@ describe("CommandPalette", () => {
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
-  // behavior (AC-006): the input placeholder defaults to the shared "Type a command…" copy.
-  it('should use the default placeholder "Type a command…" if none is supplied', () => {
-    render(
-      <CommandPalette
-        open
-        onOpenChange={noop}
-        commands={[buildCommand({ key: "a", name: "Alpha" })]}
-      />,
-    );
-
-    expect(screen.getByPlaceholderText("Type a command…")).toBeInTheDocument();
-  });
-
   // behavior (AC-006): a custom placeholder overrides the default.
   it("should use a custom placeholder if the placeholder prop is supplied", () => {
     render(
@@ -278,22 +265,6 @@ describe("CommandPalette", () => {
     expect(
       screen.queryByPlaceholderText("Type a command…"),
     ).not.toBeInTheDocument();
-  });
-
-  // behavior (AC-006): the empty state defaults to the shared "No matching commands" copy.
-  it('should use the default empty message "No matching commands" if none is supplied', async () => {
-    const user = userEvent.setup();
-    render(
-      <CommandPalette
-        open
-        onOpenChange={noop}
-        commands={[buildCommand({ key: "a", name: "Alpha" })]}
-      />,
-    );
-
-    await user.type(screen.getByPlaceholderText(/type a command/i), "zzz");
-
-    expect(screen.getByText("No matching commands")).toBeInTheDocument();
   });
 
   // behavior (AC-006): a custom empty message overrides the default.

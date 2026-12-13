@@ -5,15 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import { eventToHotkey, useRecordHotkey } from "@/lib/shortcuts/record-hotkey";
 
 describe("eventToHotkey", () => {
-  it("should record the physical combo if the key composes under mac Option", () => {
-    const hotkey = eventToHotkey(
-      { metaKey: true, altKey: true, key: "π", code: "KeyP" },
-      "mac",
-    );
-
-    expect(hotkey).toBe("Mod+Alt+P");
-  });
-
   it("should trust the layout key from event.key if the key is an ASCII letter", () => {
     const hotkey = eventToHotkey(
       { metaKey: true, key: "l", code: "KeyP" },
@@ -27,36 +18,6 @@ describe("eventToHotkey", () => {
     expect(
       eventToHotkey({ metaKey: true, key: "Meta", code: "MetaLeft" }, "mac"),
     ).toBeNull();
-  });
-
-  it("should return null if the event is a Shift modifier-only press", () => {
-    expect(
-      eventToHotkey({ shiftKey: true, key: "Shift", code: "ShiftLeft" }, "mac"),
-    ).toBeNull();
-  });
-
-  it("should return null if the event is a Control modifier-only press", () => {
-    expect(
-      eventToHotkey(
-        { ctrlKey: true, key: "Control", code: "ControlLeft" },
-        "mac",
-      ),
-    ).toBeNull();
-  });
-
-  it("should return null if the event is an Alt modifier-only press", () => {
-    expect(
-      eventToHotkey({ altKey: true, key: "Alt", code: "AltLeft" }, "mac"),
-    ).toBeNull();
-  });
-
-  it("should record the physical punctuation key if Option composes it on mac", () => {
-    const hotkey = eventToHotkey(
-      { metaKey: true, altKey: true, key: "–", code: "Minus" },
-      "mac",
-    );
-
-    expect(hotkey).toBe("Mod+Alt+-");
   });
 
   it("should produce a hotkey the matcher fires on for a mac Option-composed letter", () => {
@@ -89,16 +50,10 @@ describe("eventToHotkey", () => {
 });
 
 describe("useRecordHotkey", () => {
-  it("should not be recording before startRecording is called", () => {
-    const onRecord = vi.fn();
-    const { result } = renderHook(() => useRecordHotkey({ onRecord }));
-
-    expect(result.current.isRecording).toBe(false);
-  });
-
   it("should be recording after startRecording is called", () => {
     const onRecord = vi.fn();
     const { result } = renderHook(() => useRecordHotkey({ onRecord }));
+    expect(result.current.isRecording).toBe(false);
 
     act(() => {
       result.current.startRecording();

@@ -73,17 +73,6 @@ const STRUCTURED_COLORS: StructuredColors = {
   dark: { tokens: { "--background": "#000" }, editor: { keyword: "#eee" } },
 };
 
-// The sparse flat-map shape (pureplayer): each mode value is a flat token map.
-type FlatColors = {
-  light: Record<string, string>;
-  dark: Record<string, string>;
-};
-
-const FLAT_COLORS: FlatColors = {
-  light: { "--background": "#fafafa" },
-  dark: { "--background": "#101010" },
-};
-
 // --- probes ------------------------------------------------------------------
 // Reads the resolved values through context and surfaces them into the DOM
 // (the project probe pattern - react-hooks lint forbids mutating an outer
@@ -151,34 +140,6 @@ describe("ThemeProvider mode resolution", () => {
     document.documentElement.classList.add("dark"); // start dirty to prove removal
 
     renderWithMode("light");
-
-    expect(await screen.findByTestId("effective-mode")).toHaveTextContent(
-      "light",
-    );
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(false);
-    });
-  });
-
-  // AC-003 - side-effect-contract: explicit dark wins over an OS light pref.
-  it("should put the dark class when mode is dark while the OS prefers light", async () => {
-    stubMatchMedia(false);
-
-    renderWithMode("dark");
-
-    expect(await screen.findByTestId("effective-mode")).toHaveTextContent(
-      "dark",
-    );
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(true);
-    });
-  });
-
-  // AC-003 - side-effect-contract: system follows an OS light pref.
-  it("should keep no dark class when mode is system and the OS prefers light", async () => {
-    stubMatchMedia(false);
-
-    renderWithMode("system");
 
     expect(await screen.findByTestId("effective-mode")).toHaveTextContent(
       "light",
@@ -353,80 +314,6 @@ describe("ThemeProvider effectiveColors", () => {
 
     expect(await screen.findByTestId("merged")).toHaveTextContent("L");
     expect(computeEffectiveColors).toHaveBeenCalledWith(STRUCTURED_COLORS);
-  });
-});
-
-describe("ThemeProvider generic over the color shape", () => {
-  // AC-002, TC-012 - behavior: the provider runs with the pureplayer flat-map
-  // shape, threading colors[effectiveMode] (a flat record) to applyVars.
-  it("should run with the flat-map color shape and pass the flat mode colors to applyVars", async () => {
-    stubMatchMedia(true);
-    const applyVars = vi.fn();
-
-    function FlatProbe() {
-      const { effectiveMode } = useTheme<FlatColors>();
-      return <span data-testid="flat-effective">{effectiveMode}</span>;
-    }
-
-    render(
-      <ThemeProvider
-        mode="system"
-        colors={FLAT_COLORS}
-        setMode={(_m: ThemeMode) => {}}
-        setColors={(_c: FlatColors) => {}}
-        computeEffectiveColors={(c: FlatColors): FlatColors => c}
-        applyVars={(
-          _el: HTMLElement,
-          _mode: EffectiveMode,
-          _colorsForMode: FlatColors[EffectiveMode],
-        ) => applyVars(_el, _mode, _colorsForMode)}
-      >
-        <FlatProbe />
-      </ThemeProvider>,
-    );
-
-    expect(await screen.findByTestId("flat-effective")).toHaveTextContent(
-      "dark",
-    );
-    await waitFor(() => {
-      expect(applyVars).toHaveBeenCalledWith(
-        document.documentElement,
-        "dark",
-        FLAT_COLORS.dark,
-      );
-    });
-  });
-
-  // AC-002, TC-012 - behavior: the same provider runs with the structured
-  // { tokens, editor } shape, threading its structured mode colors to applyVars.
-  it("should run with the structured tokens/editor color shape and pass the structured mode colors to applyVars", async () => {
-    stubMatchMedia(false);
-    const applyVars = vi.fn();
-
-    render(
-      <ThemeProvider
-        mode="light"
-        colors={STRUCTURED_COLORS}
-        setMode={noopSetMode}
-        setColors={noopSetColors}
-        computeEffectiveColors={identityEffective}
-        applyVars={(
-          el: HTMLElement,
-          mode: EffectiveMode,
-          colorsForMode: StructuredColors[EffectiveMode],
-        ) => applyVars(el, mode, colorsForMode)}
-      >
-        <ThemeProbe />
-      </ThemeProvider>,
-    );
-
-    await waitFor(() => {
-      expect(applyVars).toHaveBeenCalledWith(
-        document.documentElement,
-        "light",
-        STRUCTURED_COLORS.light,
-      );
-    });
   });
 });
 

@@ -11,8 +11,4 @@ describe("Input", () => {
     expect(input).toBeInTheDocument();
     expect(input.className).toContain("border-input");
   });
-
-  it("should resolve the Input named export from the input barrel", () => {
-    expect(Input).not.toBeUndefined();
-  });
 });

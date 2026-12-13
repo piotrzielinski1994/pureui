@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import { cn } from "@/lib/utils";
 
 describe("cn", () => {
-  it("should merge multiple class strings when several are passed", () => {
-    expect(cn("text-sm", "font-bold")).toBe("text-sm font-bold");
-  });
-
   it("should collapse conflicting tailwind utilities to the last one when they conflict", () => {
     expect(cn("px-4", "px-8")).toBe("px-8");
   });

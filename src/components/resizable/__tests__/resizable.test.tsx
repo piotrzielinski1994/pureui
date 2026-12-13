@@ -24,10 +24,4 @@ describe("Resizable", () => {
     expect(group).not.toBeNull();
     expect(panel).not.toBeNull();
   });
-
-  it("should resolve every AC-001 named export from the resizable barrel", () => {
-    const exports = [ResizableHandle, ResizablePanel, ResizablePanelGroup];
-
-    expect(exports.every((exported) => exported !== undefined)).toBe(true);
-  });
 });

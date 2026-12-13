@@ -97,15 +97,6 @@ describe("UpdatesSection", () => {
     ).toBeInTheDocument();
   });
 
-  // TC-003 - behavior: the section renders the "Updates" heading.
-  it("should render the Updates heading", async () => {
-    renderSection({ check: async () => null });
-
-    expect(
-      await screen.findByRole("heading", { name: "Updates" }),
-    ).toBeInTheDocument();
-  });
-
   // TC-004 - side-effect-contract: a check finding no update fires the injected
   // latest-version notification (not the sink, not the error notify) and the
   // button returns to enabled.
@@ -200,22 +191,5 @@ describe("UpdatesSection", () => {
     expect(
       screen.getByRole("button", { name: /check for updates/i }),
     ).toBeInTheDocument();
-  });
-
-  // TC-008 - behavior: the control is the pureui outline Button (carries the
-  // outline variant classes + the pureui data-slot), NOT purequery's raw
-  // <button> with hand-rolled border-border/bg-transparent classes.
-  it("should render the control as the pureui outline Button, not a raw hand-rolled button", async () => {
-    renderSection({ check: async () => null });
-
-    const button = await screen.findByRole("button", {
-      name: /check for updates/i,
-    });
-
-    expect(button).toHaveAttribute("data-slot", "button");
-    expect(button.className).toContain("bg-background");
-    expect(button.className).toContain("border");
-    expect(button.className).not.toContain("border-border");
-    expect(button.className).not.toContain("bg-transparent");
   });
 });

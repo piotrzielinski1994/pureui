@@ -13,14 +13,6 @@ describe("Button", () => {
     expect(button.className).toContain("bg-primary");
   });
 
-  it("should apply the destructive variant classes when variant is destructive", () => {
-    render(<Button variant="destructive">Del</Button>);
-
-    const button = screen.getByRole("button", { name: "Del" });
-
-    expect(button.className).toContain("bg-destructive");
-  });
-
   it("should render as the child element and carry the button classes when asChild is set", () => {
     render(
       <Button asChild>

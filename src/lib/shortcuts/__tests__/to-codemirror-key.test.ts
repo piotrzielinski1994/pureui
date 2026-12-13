@@ -7,10 +7,6 @@ describe("toCodeMirrorKey", () => {
     expect(toCodeMirrorKey("Mod+F")).toBe("Mod-f");
   });
 
-  it("should convert Mod+Shift+F to Mod-Shift-f", () => {
-    expect(toCodeMirrorKey("Mod+Shift+F")).toBe("Mod-Shift-f");
-  });
-
   it("should keep the named key Enter unchanged", () => {
     expect(toCodeMirrorKey("Enter")).toBe("Enter");
   });

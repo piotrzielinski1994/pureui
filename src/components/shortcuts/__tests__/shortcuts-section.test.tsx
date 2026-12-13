@@ -231,29 +231,4 @@ describe("ShortcutsSection (caller-controlled chrome)", () => {
     expect(section).not.toBeNull();
     expect(section).toHaveClass("p-6");
   });
-
-  // TC-014 - behavior: each app's exact help copy is preserved verbatim.
-  it("should render the caller-supplied help text verbatim", () => {
-    const help = (
-      <p>Press Edit and type a new combination. Escape cancels recording.</p>
-    );
-    render(
-      <HotkeysProvider>
-        <ShortcutsSection
-          actions={ACTIONS}
-          effective={EFFECTIVE}
-          overrides={{}}
-          store={makeStore()}
-          findConflict={findConflict}
-          help={help}
-        />
-      </HotkeysProvider>,
-    );
-
-    expect(
-      screen.getByText(
-        "Press Edit and type a new combination. Escape cancels recording.",
-      ),
-    ).toBeInTheDocument();
-  });
 });

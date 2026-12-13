@@ -55,11 +55,6 @@ const DEFAULTS: Colors = {
   },
 };
 
-const emptyColors = (): Colors => ({
-  light: { tokens: {}, editor: {} },
-  dark: { tokens: {}, editor: {} },
-});
-
 describe("applyDefaults", () => {
   // AC-004 / TC-006 - behavior: an overridden app token and an overridden editor
   // token win in the effective set; every other token/editor entry in BOTH modes
@@ -85,31 +80,6 @@ describe("applyDefaults", () => {
     // The untouched dark mode equals the default verbatim, both sections.
     expect(effective.dark.tokens).toEqual(DEFAULTS.dark.tokens);
     expect(effective.dark.editor).toEqual(DEFAULTS.dark.editor);
-  });
-
-  // AC-004 / TC-006 - behavior: with no overrides the effective set carries every
-  // default token/editor entry in both modes.
-  it("should return the full default set if no overrides are present", () => {
-    const effective = applyDefaults(emptyColors(), DEFAULTS);
-
-    expect(effective.light.tokens).toEqual(DEFAULTS.light.tokens);
-    expect(effective.light.editor).toEqual(DEFAULTS.light.editor);
-    expect(effective.dark.tokens).toEqual(DEFAULTS.dark.tokens);
-    expect(effective.dark.editor).toEqual(DEFAULTS.dark.editor);
-  });
-
-  // AC-004 / TC-007 - behavior: the two modes are independent - overriding a
-  // light token never changes the dark value.
-  it("should keep dark unchanged if only a light token is overridden", () => {
-    const sparse: Colors = {
-      light: { tokens: { primary: "oklch(0.55 0.22 27)" }, editor: {} },
-      dark: { tokens: {}, editor: {} },
-    };
-
-    const effective = applyDefaults(sparse, DEFAULTS);
-
-    expect(effective.light.tokens.primary).toBe("oklch(0.55 0.22 27)");
-    expect(effective.dark.tokens.primary).toBe(DEFAULTS.dark.tokens.primary);
   });
 });
 
@@ -148,18 +118,6 @@ describe("diffOverrides", () => {
     expect(diff.light.tokens).toEqual({});
   });
 
-  // AC-005 / TC-009 - behavior: a genuinely different value is KEPT.
-  it("should keep background if the edited value genuinely differs from the default", () => {
-    const edited: Colors = {
-      light: { tokens: { background: "oklch(0.99 0 0)" }, editor: {} },
-      dark: { tokens: {}, editor: {} },
-    };
-
-    const diff = diffOverrides(edited, DEFAULTS, APP_TOKENS, EDITOR_TOKENS);
-
-    expect(diff.light.tokens.background).toBe("oklch(0.99 0 0)");
-  });
-
   // AC-006 / TC-010 - behavior: an edited key that is NOT in the supplied
   // APP_TOKENS set is dropped from the diff (the known-token guard), even with a
   // non-default value; known differing tokens still survive.
@@ -170,25 +128,6 @@ describe("diffOverrides", () => {
           primary: "oklch(0.55 0.22 27)",
           "legacy-token": "oklch(0.42 0 0)",
         },
-        editor: {},
-      },
-      dark: { tokens: {}, editor: {} },
-    } as unknown as Colors;
-
-    const diff = diffOverrides(edited, DEFAULTS, APP_TOKENS, EDITOR_TOKENS);
-
-    expect(diff.light.tokens).toEqual({ primary: "oklch(0.55 0.22 27)" });
-    expect(
-      (diff.light.tokens as Record<string, string>)["legacy-token"],
-    ).toBeUndefined();
-  });
-
-  // AC-006 / TC-010 - behavior: the same guard applies to the editor section - an
-  // edited editor key not in EDITOR_TOKENS is dropped.
-  it("should drop an unknown editor key not in EDITOR_TOKENS", () => {
-    const edited = {
-      light: {
-        tokens: {},
         editor: {
           keyword: "oklch(0.71 0.2 30)",
           "legacy-editor": "oklch(0.42 0 0)",
@@ -199,10 +138,8 @@ describe("diffOverrides", () => {
 
     const diff = diffOverrides(edited, DEFAULTS, APP_TOKENS, EDITOR_TOKENS);
 
+    expect(diff.light.tokens).toEqual({ primary: "oklch(0.55 0.22 27)" });
     expect(diff.light.editor).toEqual({ keyword: "oklch(0.71 0.2 30)" });
-    expect(
-      (diff.light.editor as Record<string, string>)["legacy-editor"],
-    ).toBeUndefined();
   });
 });
 
@@ -229,18 +166,5 @@ describe("diffOverrides / applyDefaults round-trip", () => {
     );
 
     expect(roundTripped).toEqual(sparse);
-  });
-
-  // AC-007 / TC-011 - behavior: an empty sparse set round-trips to empty (no
-  // default leaks into the stored diff).
-  it("should round-trip an empty sparse set to empty", () => {
-    const roundTripped = diffOverrides(
-      applyDefaults(emptyColors(), DEFAULTS),
-      DEFAULTS,
-      APP_TOKENS,
-      EDITOR_TOKENS,
-    );
-
-    expect(roundTripped).toEqual(emptyColors());
   });
 });

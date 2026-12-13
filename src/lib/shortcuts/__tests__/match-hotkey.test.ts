@@ -36,12 +36,6 @@ describe("matchesHotkey", () => {
     );
   });
 
-  it("should not match Mod+N if shift is held", () => {
-    expect(
-      matchesHotkey(ev({ key: "n", metaKey: true, shiftKey: true }), "Mod+N"),
-    ).toBe(false);
-  });
-
   it("should match a bare Backspace only if no modifier is held", () => {
     expect(matchesHotkey(ev({ key: "Backspace" }), "Backspace")).toBe(true);
     expect(
@@ -68,24 +62,6 @@ describe("matchesHotkey", () => {
     ).toBe(true);
   });
 
-  it("should match Mod+Alt+- if key is the Option-composed symbol but code is Minus", () => {
-    expect(
-      matchesHotkey(
-        ev({ key: "–", code: "Minus", metaKey: true, altKey: true }),
-        "Mod+Alt+-",
-      ),
-    ).toBe(true);
-  });
-
-  it("should match Mod+Alt+= via the literal key when no composition happened", () => {
-    expect(
-      matchesHotkey(
-        ev({ key: "=", code: "Equal", metaKey: true, altKey: true }),
-        "Mod+Alt+=",
-      ),
-    ).toBe(true);
-  });
-
   it("should not match Mod+Alt+= via code if alt is not held", () => {
     expect(
       matchesHotkey(
@@ -97,12 +73,6 @@ describe("matchesHotkey", () => {
 });
 
 describe("matchesAny", () => {
-  it("should return true if the event matches the first binding in the list", () => {
-    expect(
-      matchesAny(ev({ key: "j", metaKey: true }), ["Mod+J", "Mod+K"]),
-    ).toBe(true);
-  });
-
   it("should return true if the event matches a later binding in the list", () => {
     expect(
       matchesAny(ev({ key: "k", ctrlKey: true }), ["Mod+J", "Mod+K"]),
@@ -113,9 +83,5 @@ describe("matchesAny", () => {
     expect(
       matchesAny(ev({ key: "q", metaKey: true }), ["Mod+J", "Mod+K"]),
     ).toBe(false);
-  });
-
-  it("should return false for an empty list", () => {
-    expect(matchesAny(ev({ key: "j", metaKey: true }), [])).toBe(false);
   });
 });

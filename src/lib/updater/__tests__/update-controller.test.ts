@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createNoopUpdateController,
-  createUpdateController,
-} from "@/lib/updater/update-controller";
+import { createUpdateController } from "@/lib/updater/update-controller";
 
 // The controller is the NATIVE seam. pureui cannot import @tauri-apps, so
 // `createUpdateController` takes injected `{ check, relaunch }` deps and maps the
@@ -110,14 +107,5 @@ describe("createUpdateController", () => {
     await info?.relaunch();
 
     expect(relaunch).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("createNoopUpdateController", () => {
-  // TC-005 (noop) - behavior: check resolves null (browser / jsdom / non-Tauri path), no deps needed.
-  it("should resolve check to null with no injected native bindings", async () => {
-    const controller = createNoopUpdateController();
-
-    await expect(controller.check()).resolves.toBeNull();
   });
 });

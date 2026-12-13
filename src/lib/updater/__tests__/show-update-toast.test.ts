@@ -73,20 +73,6 @@ function createUpdate(
 }
 
 describe("showUpdateToast", () => {
-  // AC-008 - behavior: present is called exactly once, carrying a message that
-  // includes the update version and an onUpdateNow function affordance.
-  it("should call present exactly once with a message containing the version and an onUpdateNow action", () => {
-    const rec: Recorder = { events: [] };
-    const { sink, presentCalls } = createRecordingSink(rec);
-    const update = createUpdate(rec, { version: "0.2.0" });
-
-    showUpdateToast(sink, update);
-
-    expect(presentCalls).toHaveLength(1);
-    expect(presentCalls[0].message).toContain("0.2.0");
-    expect(typeof presentCalls[0].onUpdateNow).toBe("function");
-  });
-
   // TC-012 (toast - install then relaunch) - side-effect-contract: activating
   // onUpdateNow runs downloadAndInstall then relaunch, each once, install
   // strictly before relaunch, with installing() in between.

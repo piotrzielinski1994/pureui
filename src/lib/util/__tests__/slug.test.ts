@@ -29,15 +29,6 @@ describe("uniqueSlug", () => {
     const used = new Set<string>();
 
     expect(uniqueSlug("api", used)).toBe("api");
-  });
-
-  // TC-005 -> AC-004 - side-effect-contract: the returned slug is recorded in
-  // the used set.
-  it("should record 'api' in the used set if the base is unused", () => {
-    const used = new Set<string>();
-
-    uniqueSlug("api", used);
-
     expect(used.has("api")).toBe(true);
   });
 
@@ -47,15 +38,6 @@ describe("uniqueSlug", () => {
     const used = new Set(["api", "api-2"]);
 
     expect(uniqueSlug("api", used)).toBe("api-3");
-  });
-
-  // TC-006 -> AC-004, AC-010 - side-effect-contract: the chosen collision slug
-  // is recorded in the used set.
-  it("should record 'api-3' in the used set if 'api' and 'api-2' are already used", () => {
-    const used = new Set(["api", "api-2"]);
-
-    uniqueSlug("api", used);
-
     expect(used.has("api-3")).toBe(true);
   });
 });

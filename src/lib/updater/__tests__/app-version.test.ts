@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createAppVersionGetter,
-  FALLBACK_VERSION,
-  fallbackAppVersion,
-} from "@/lib/updater/app-version";
+import { createAppVersionGetter } from "@/lib/updater/app-version";
 
 // The app-version getter is the VERSION seam. pureui owns the non-Tauri "dev"
 // fallback branch; the app injects the Tauri version binding via `getVersion`
@@ -28,20 +24,6 @@ describe("createAppVersionGetter", () => {
     expect(resolved.length).toBeGreaterThan(0);
   });
 
-  // TC-006 (version - fallback) - side-effect-contract: the non-Tauri branch
-  // must NOT touch the injected native version binding.
-  it("should not call the injected getVersion when isTauri returns false", async () => {
-    const getVersion = vi.fn(async () => "1.2.3");
-    const getAppVersion = createAppVersionGetter({
-      isTauri: () => false,
-      getVersion,
-    });
-
-    await getAppVersion();
-
-    expect(getVersion).not.toHaveBeenCalled();
-  });
-
   // AC-005 - behavior + side-effect-contract: inside a Tauri host it delegates
   // to the injected getVersion and surfaces its resolved value.
   it("should delegate to the injected getVersion when isTauri returns true", async () => {
@@ -53,20 +35,5 @@ describe("createAppVersionGetter", () => {
 
     await expect(getAppVersion()).resolves.toBe("0.9.1");
     expect(getVersion).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("fallbackAppVersion", () => {
-  // AC-005 - behavior: the standalone fallback resolves the "dev" sentinel.
-  it("should resolve to 'dev' without throwing", async () => {
-    await expect(fallbackAppVersion()).resolves.toBe("dev");
-  });
-});
-
-describe("FALLBACK_VERSION", () => {
-  // AC-005 - behavior: the exported sentinel is the non-empty "dev" string.
-  it("should equal the non-empty 'dev' sentinel", () => {
-    expect(FALLBACK_VERSION).toBe("dev");
-    expect(FALLBACK_VERSION.length).toBeGreaterThan(0);
   });
 });

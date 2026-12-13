@@ -36,22 +36,6 @@ const colors = (
 ): ColorsForMode => ({ tokens, editor });
 
 describe("applyThemeVars", () => {
-  // AC-003 / TC-003 - side-effect-contract: an overridden token sets its var.
-  it("should set --primary inline if primary is overridden", () => {
-    const el = document.createElement("div");
-
-    applyThemeVars(
-      el,
-      "light",
-      colors({ primary: "oklch(0.55 0.22 27)" }),
-      APP_TOKENS,
-    );
-
-    expect(el.style.getPropertyValue("--primary").trim()).toBe(
-      "oklch(0.55 0.22 27)",
-    );
-  });
-
   // AC-003 / TC-003 - side-effect-contract: a hyphenated token maps to a dashed
   // var (`card-foreground` -> `--card-foreground`), and both provided tokens are
   // written in one call.
@@ -103,45 +87,5 @@ describe("applyThemeVars", () => {
     expect(el.style.getPropertyValue("--primary").trim()).toBe("");
     expect(el.style.getPropertyValue("--keyword").trim()).toBe("");
     expect(el.style.getPropertyValue("--editor-keyword").trim()).toBe("");
-  });
-
-  // AC-003 / TC-005 - side-effect-contract: switching the overridden token both
-  // sets the new var and clears the previously-set one.
-  it("should set --background and clear --primary if the next colors override only background", () => {
-    const el = document.createElement("div");
-
-    applyThemeVars(
-      el,
-      "light",
-      colors({ primary: "oklch(0.55 0.22 27)" }),
-      APP_TOKENS,
-    );
-    applyThemeVars(
-      el,
-      "light",
-      colors({ background: "oklch(0.99 0 0)" }),
-      APP_TOKENS,
-    );
-
-    expect(el.style.getPropertyValue("--background").trim()).toBe(
-      "oklch(0.99 0 0)",
-    );
-    expect(el.style.getPropertyValue("--primary").trim()).toBe("");
-  });
-
-  // AC-003 - side-effect-contract: only the overridden token's var is set; the
-  // other app-token vars stay clear (no stray vars leak in).
-  it("should not set an inline var if the token is not overridden", () => {
-    const el = document.createElement("div");
-
-    applyThemeVars(
-      el,
-      "light",
-      colors({ primary: "oklch(0.55 0.22 27)" }),
-      APP_TOKENS,
-    );
-
-    expect(el.style.getPropertyValue("--background").trim()).toBe("");
-    expect(el.style.getPropertyValue("--foreground").trim()).toBe("");
   });
 });

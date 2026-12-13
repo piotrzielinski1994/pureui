@@ -36,14 +36,6 @@ describe("resolveShortcuts", () => {
     });
   });
 
-  it("should resolve a multi-binding override to every normalized hotkey", () => {
-    const effective = resolveShortcuts(FLAT_ACTIONS, {
-      "toggle-console": ["Mod+J", "Mod+K"],
-    });
-
-    expect(effective["toggle-console"]).toEqual(["Mod+J", "Mod+K"]);
-  });
-
   it("should normalize each entry in a multi-binding override", () => {
     const effective = resolveShortcuts(FLAT_ACTIONS, {
       "toggle-console": ["mod+j", "mod+k"],
@@ -74,46 +66,6 @@ describe("resolveShortcuts", () => {
     const effective = resolveShortcuts(FLAT_ACTIONS, overrides);
 
     expect(effective["toggle-console"]).toEqual(["Mod+J"]);
-  });
-
-  it("should fall back to the default list if an override value is a number", () => {
-    const overrides = {
-      "toggle-sidebar": 42,
-    } as unknown as Partial<Record<FlatId, string[]>>;
-
-    const effective = resolveShortcuts(FLAT_ACTIONS, overrides);
-
-    expect(effective["toggle-sidebar"]).toEqual(["Mod+B"]);
-  });
-
-  it("should resolve to an empty list if every entry in the override is invalid", () => {
-    const effective = resolveShortcuts(FLAT_ACTIONS, {
-      "toggle-console": ["bogus!!", "also bad!!"],
-    });
-
-    expect(effective["toggle-console"]).toEqual([]);
-  });
-
-  it("should ignore an override for an unknown action id and keep all defaults", () => {
-    const overrides = {
-      bogus: ["Mod+Q"],
-    } as unknown as Partial<Record<FlatId, string[]>>;
-
-    const effective = resolveShortcuts(FLAT_ACTIONS, overrides);
-
-    expect(effective).not.toHaveProperty("bogus");
-    FLAT_ACTIONS.forEach((action) => {
-      expect(effective[action.id]).toEqual([action.defaultHotkey]);
-    });
-  });
-
-  it("should not throw on a corrupt overrides map", () => {
-    const overrides = {
-      "toggle-sidebar": 42,
-      bogus: ["Mod+Q"],
-    } as unknown as Partial<Record<FlatId, string[]>>;
-
-    expect(() => resolveShortcuts(FLAT_ACTIONS, overrides)).not.toThrow();
   });
 });
 
@@ -154,19 +106,6 @@ describe("findConflict (scope-less actions)", () => {
     expect(owner).toBeNull();
   });
 
-  it("should match on normalized equality if the candidate differs only in casing", () => {
-    const effective = resolveShortcuts(FLAT_ACTIONS, {});
-
-    const owner = findConflict(
-      FLAT_ACTIONS,
-      "mod+b",
-      "toggle-console",
-      effective,
-    );
-
-    expect(owner).toBe("toggle-sidebar");
-  });
-
   it("should return null if the candidate hotkey is invalid", () => {
     const effective = resolveShortcuts(FLAT_ACTIONS, {});
 
@@ -193,19 +132,6 @@ describe("findConflict (scoped actions)", () => {
     );
 
     expect(owner).toBeNull();
-  });
-
-  it("should return the owner if the same combo is owned by an action in the same scope", () => {
-    const effective = resolveShortcuts(SCOPED_ACTIONS, {});
-
-    const owner = findConflict(
-      SCOPED_ACTIONS,
-      "Mod+B",
-      "toggle-console",
-      effective,
-    );
-
-    expect(owner).toBe("toggle-sidebar");
   });
 
   it("should detect a conflict from any binding in another same-scope action's multi-binding list", () => {

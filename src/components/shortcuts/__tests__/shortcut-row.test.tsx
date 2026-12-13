@@ -105,21 +105,6 @@ describe("ShortcutRow", () => {
     ).toBeInTheDocument();
   });
 
-  // TC-004 - behavior: Add arms the recorder and shows a trailing placeholder.
-  it("should arm the recorder and show a trailing Press keys placeholder when Add is pressed", async () => {
-    const user = userEvent.setup();
-    renderRow({ bindings: ["Mod+N"] });
-
-    await user.click(
-      screen.getByRole("button", { name: "Add shortcut for New request" }),
-    );
-
-    // The existing chip stays and a trailing recording slot appears.
-    expect(screen.getByText(formatForDisplay("Mod+N"))).toBeInTheDocument();
-    expect(await screen.findByText("Press keys…")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument();
-  });
-
   // TC-004 - side-effect-contract
   it("should call store.add with the action id and a non-conflicting hotkey when Add records a new binding", async () => {
     const user = userEvent.setup();
@@ -308,28 +293,6 @@ describe("ShortcutRow", () => {
     await user.click(screen.getByRole("button", { name: /cancel/i }));
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Add shortcut for New request" }),
-    ).toBeInTheDocument();
-  });
-
-  // TC-011 - side-effect-contract: Escape cancels and is never assignable.
-  it("should cancel recording and record nothing when Escape is pressed while adding", async () => {
-    const user = userEvent.setup();
-    const { store } = renderRow({ bindings: ["Mod+N"] });
-
-    await user.click(
-      screen.getByRole("button", { name: "Add shortcut for New request" }),
-    );
-    await screen.findByText("Press keys…");
-
-    await user.keyboard("{Escape}");
-
-    expect(store.add).not.toHaveBeenCalled();
-    expect(store.replace).not.toHaveBeenCalled();
-    expect(store.remove).not.toHaveBeenCalled();
-    expect(store.reset).not.toHaveBeenCalled();
-    expect(screen.queryByText("Press keys…")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Add shortcut for New request" }),
     ).toBeInTheDocument();

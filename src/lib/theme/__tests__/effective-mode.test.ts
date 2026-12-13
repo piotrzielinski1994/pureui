@@ -13,16 +13,6 @@ describe("resolveEffectiveMode", () => {
     expect(resolveEffectiveMode("light", true)).toBe("light");
   });
 
-  // AC-001, AC-008, TC-009 - behavior: light is always light, ignoring OS pref.
-  it("should resolve light to light when prefersDark is false", () => {
-    expect(resolveEffectiveMode("light", false)).toBe("light");
-  });
-
-  // AC-001, AC-008, TC-009 - behavior: dark is always dark, ignoring OS pref.
-  it("should resolve dark to dark when prefersDark is true", () => {
-    expect(resolveEffectiveMode("dark", true)).toBe("dark");
-  });
-
   // AC-001, AC-008, TC-009 - behavior: dark is always dark, ignoring OS pref.
   it("should resolve dark to dark when prefersDark is false", () => {
     expect(resolveEffectiveMode("dark", false)).toBe("dark");

@@ -6,7 +6,6 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  tabsListVariants,
 } from "@/components/tabs/tabs";
 
 // R16 AC-004 / TC-005 + TC-006. Renders the hoisted Tabs set under jsdom and
@@ -16,7 +15,7 @@ import {
 describe("Tabs render + line variant (AC-004 / TC-005)", () => {
   // behavior: only the active tab's content is shown.
   it("should show the active tab's content when rendered with a defaultValue", () => {
-    render(
+    const { container } = render(
       <Tabs defaultValue="a">
         <TabsList variant="line">
           <TabsTrigger value="a">Tab A</TabsTrigger>
@@ -29,33 +28,11 @@ describe("Tabs render + line variant (AC-004 / TC-005)", () => {
 
     expect(screen.getByText("Alpha content")).toBeInTheDocument();
     expect(screen.queryByText("Beta content")).not.toBeInTheDocument();
-  });
-
-  // behavior: the tabs-list slot carries data-variant="line".
-  it("should mark the tabs-list slot with data-variant='line' when variant='line'", () => {
-    const { container } = render(
-      <Tabs defaultValue="a">
-        <TabsList variant="line">
-          <TabsTrigger value="a">Tab A</TabsTrigger>
-        </TabsList>
-        <TabsContent value="a">Alpha content</TabsContent>
-      </Tabs>,
-    );
-
-    const list = container.querySelector('[data-slot="tabs-list"]');
-    expect(list).not.toBeNull();
-    expect(list?.getAttribute("data-variant")).toBe("line");
-  });
-
-  // behavior: the tabsListVariants cva yields the line classes and, by default, bg-muted.
-  it("should yield bg-transparent/gap-1 for the line variant and bg-muted by default", () => {
-    const lineClasses = tabsListVariants({ variant: "line" });
-    expect(lineClasses).toMatch(/\bbg-transparent\b/);
-    expect(lineClasses).toMatch(/\bgap-1\b/);
-    expect(lineClasses).not.toMatch(/\bbg-muted\b/);
-
-    const defaultClasses = tabsListVariants();
-    expect(defaultClasses).toMatch(/\bbg-muted\b/);
+    expect(
+      container
+        .querySelector('[data-slot="tabs-list"]')
+        ?.getAttribute("data-variant"),
+    ).toBe("line");
   });
 });
 

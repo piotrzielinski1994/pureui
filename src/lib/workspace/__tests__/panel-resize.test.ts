@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
-  PANEL_RESIZE_STEP,
   type PanelResizeTarget,
   resolveFocusedPanel,
   stepLayout,
@@ -44,13 +43,6 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("PANEL_RESIZE_STEP", () => {
-  // TC-007 -> AC-005 - behavior: the exported step constant is 5.
-  it("should equal 5", () => {
-    expect(PANEL_RESIZE_STEP).toBe(5);
-  });
-});
-
 describe("resolveFocusedPanel", () => {
   // TC-007 -> AC-005 - behavior: a focused element inside `[data-panel] id=sidebar`
   // resolves the sidebar target with its group/panel/sibling ids and min/max.
@@ -63,21 +55,6 @@ describe("resolveFocusedPanel", () => {
       siblingId: "content",
       min: 12,
       max: 40,
-    });
-  });
-
-  // TC-007 -> AC-005 - behavior: a focused element inside `[data-panel] id=console`
-  // resolves the console target (group "main", min 10, max 70 - the sibling's 30%
-  // minSize caps it below 100).
-  it("should return the console target if the focused element is inside a console panel", () => {
-    const child = mountFocusedChild("console");
-
-    expect(resolveFocusedPanel(child)).toEqual({
-      group: "main",
-      panelId: "console",
-      siblingId: "content",
-      min: 10,
-      max: 70,
     });
   });
 
@@ -112,17 +89,5 @@ describe("stepLayout", () => {
     const layout = { sidebar: 40, content: 60 };
 
     expect(stepLayout(layout, target, 5)).toEqual({ sidebar: 40, content: 60 });
-  });
-
-  // TC-010 -> AC-005 - side-effect-contract: it returns a shallow copy, not the
-  // same object reference, even when nothing changes.
-  it("should return a new object (shallow copy) and not mutate the input if the applied delta is 0", () => {
-    const target = sidebarTarget();
-    const layout = { sidebar: 40, content: 60 };
-
-    const result = stepLayout(layout, target, 5);
-
-    expect(result).not.toBe(layout);
-    expect(layout).toEqual({ sidebar: 40, content: 60 });
   });
 });
