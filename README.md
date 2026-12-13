@@ -1,7 +1,7 @@
 # pureui
 
 Shared React component library for the `pure*` desktop apps (`purerequest`,
-`purequery`, and future ones). One source of truth for components and design tokens so
+`purequery`, `puredeck`, `pureplayer`). One source of truth for components and design tokens so
 every app looks and behaves consistently.
 
 Built with React 19 + TypeScript, Vite (library mode), Tailwind CSS v4, and
@@ -27,16 +27,12 @@ npm install
 
 ## Consuming from an app
 
-> Publishing to a registry is deferred (see [docs/adr.md](docs/adr.md), ADR-001). Until
-> then, link locally.
+Published to the public npm registry as `@pziel/pureui` (see [docs/adr.md](docs/adr.md), ADR-004).
 
-1. Add the dependency (local link while publish is deferred):
+1. Add the dependency from npm:
 
-   ```jsonc
-   // app package.json
-   "dependencies": {
-     "@pziel/pureui": "file:../pureui"
-   }
+   ```bash
+   npm install @pziel/pureui
    ```
 
 2. Import the design tokens once (e.g. in the app entry CSS/TS):

@@ -5,7 +5,7 @@ Briefing for Claude Code. Read [README.md](README.md) first - setup, commands, r
 ## What this is
 
 A shared React component library consumed by the `pure*` apps (`purerequest`,
-`purequery`, future ones) to keep one consistent design. It builds to `dist/` (ESM +
+`purequery`, `puredeck`, `pureplayer`) to keep one consistent design. It builds to `dist/` (ESM +
 `.d.ts`), ships design tokens, and is previewed in Storybook. It is NOT an app - no
 routes, no Tauri, no runtime.
 
@@ -30,7 +30,7 @@ routes, no Tauri, no runtime.
 - Library build is Vite library mode + `vite-plugin-dts` ([vite.config.ts](vite.config.ts)). `react`/`react-dom`/`react/jsx-runtime` are `external` - never bundle React.
 - `dts` `include`/`exclude` keeps `*.stories.*` and `*.test.*` out of the type bundle.
 - `theme.css` is copied to `dist/styles/` by the `copyThemeCss` closeBundle plugin (Vite lib mode won't emit it otherwise - see [docs/learnings.md](docs/learnings.md)).
-- Publish/registry is deferred (ADR-001). Don't wire a registry without a decision on the scope question.
+- Published to public npm as `@pziel/pureui` (ADR-004, supersedes ADR-001). Apps depend on a registry version, never a `file:` link or a vendored tarball.
 
 ## Features
 
