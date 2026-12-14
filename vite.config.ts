@@ -93,6 +93,7 @@ export default defineConfig({
         "clsx",
         "tailwind-merge",
         "lucide-react",
+        "sonner",
       ],
       output: {
         assetFileNames: "styles/[name][extname]",

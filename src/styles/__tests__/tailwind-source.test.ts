@@ -46,4 +46,12 @@ describe("built dist/styles/theme.css", () => {
       expect(candidates).toContain(utility);
     }
   });
+
+  // behavior: F1 AC-005 / TC-007 (dist half)
+  it("should import sonner from the consumer instead of bundling it if the library is built", () => {
+    const distIndex = readFileSync(resolve(repoRoot, "dist/index.js"), "utf8");
+
+    expect(distIndex).toMatch(/from\s*["']sonner["']/);
+    expect(distIndex).not.toContain("--toast-icon-margin-start");
+  });
 });
