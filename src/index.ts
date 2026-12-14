@@ -206,6 +206,7 @@ export {
   useWindowController,
   WindowControllerProvider,
 } from "@/lib/window/window-controller-context";
+export { WindowFullscreenSync } from "@/lib/window/window-fullscreen-sync";
 export { dragOverlayLabel } from "@/lib/workspace/drag-overlay-label";
 export type {
   PaneActionApi,
