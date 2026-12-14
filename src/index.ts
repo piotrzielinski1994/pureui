@@ -108,6 +108,11 @@ export {
   filterLogLines,
   highlightLogSearch,
 } from "@/lib/logging/log-search";
+export type { AttachLogger, LogStream } from "@/lib/logging/log-stream";
+export {
+  createNoopLogStream,
+  createPluginLogStream,
+} from "@/lib/logging/log-stream";
 export { useIsMobile } from "@/lib/responsive/use-is-mobile";
 export { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 export type { SettingsStore } from "@/lib/settings/store";
