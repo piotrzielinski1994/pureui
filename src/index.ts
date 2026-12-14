@@ -168,8 +168,11 @@ export type { ShortcutActionMeta } from "@/lib/shortcuts/resolve";
 export { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
 export { toCodeMirrorKey } from "@/lib/shortcuts/to-codemirror-key";
 export { useActionHotkeys } from "@/lib/shortcuts/use-action-hotkeys";
-export type { FolderPicker } from "@/lib/tauri/folder-picker";
-export { createNoopFolderPicker } from "@/lib/tauri/folder-picker";
+export type { DialogOpen, FolderPicker } from "@/lib/tauri/folder-picker";
+export {
+  createDialogFolderPicker,
+  createNoopFolderPicker,
+} from "@/lib/tauri/folder-picker";
 export type { LogSink, LogSinkLevel } from "@/lib/tauri/log-sink";
 export { createNoopLogSink } from "@/lib/tauri/log-sink";
 export { applyThemeVars } from "@/lib/theme/apply-vars";
@@ -251,6 +254,7 @@ export {
 } from "@/lib/window/window-controller-context";
 export { WindowFullscreenSync } from "@/lib/window/window-fullscreen-sync";
 export { dragOverlayLabel } from "@/lib/workspace/drag-overlay-label";
+export { createInMemoryWorkspaceFs } from "@/lib/workspace/in-memory-workspace-fs";
 export type {
   PaneActionApi,
   PaneActionId,
@@ -304,6 +308,16 @@ export {
   splitPane,
   updatePane,
 } from "@/lib/workspace/panes";
+export type {
+  DotenvPolicy,
+  ReconcilePlan,
+  ReconcileRules,
+} from "@/lib/workspace/reconcile";
+export {
+  emptyDirsAfterRemoval,
+  parentDir,
+  planReconcile,
+} from "@/lib/workspace/reconcile";
 export type { TreeNodeLike } from "@/lib/workspace/tree-edit";
 export {
   containsId,
@@ -334,3 +348,9 @@ export {
   rangeBetween,
   resolveFolderTarget,
 } from "@/lib/workspace/tree-select";
+export type {
+  FileMap,
+  ReadResult,
+  WorkspaceFs,
+  WriteResult,
+} from "@/lib/workspace/workspace-fs";
