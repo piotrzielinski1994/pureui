@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import dts from "vite-plugin-dts";
+import { configDefaults } from "vitest/config";
 
 function copyThemeCss(): Plugin {
   return {
@@ -102,6 +103,7 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    exclude: [...configDefaults.exclude, "crates/**"],
     css: true,
     coverage: {
       provider: "v8",

@@ -1,0 +1,31 @@
+[package]
+name = "pure-delta-update"
+version = "0.1.0"
+description = "Delta (bsdiff) updater shared by the pure* Tauri apps: patch the cached artifact, verify it, fall back to the full download"
+authors = ["Piotr Zieliński"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/piotrzielinski1994/pureui"
+publish = false
+
+[lib]
+name = "pure_delta_update"
+
+[dependencies]
+tauri = { version = "2", default-features = false }
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+tokio = { version = "1", features = ["rt"] }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+qbsdiff = "1"
+sha2 = "0.10"
+minisign-verify = "0.2"
+base64 = "0.22"
+
+[dev-dependencies]
+wiremock = "0.6"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }

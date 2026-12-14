@@ -7,7 +7,8 @@ Briefing for Claude Code. Read [README.md](README.md) first - setup, commands, r
 A shared React component library consumed by the `pure*` apps (`purerequest`,
 `purequery`, `puredeck`, `pureplayer`) to keep one consistent design. It builds to `dist/` (ESM +
 `.d.ts`), ships design tokens, and is previewed in Storybook. It is NOT an app - no
-routes, no Tauri, no runtime.
+routes, no Tauri, no runtime. The one exception is `crates/`, which holds the shared Rust crate
+(`pure-delta-update`) the apps' `src-tauri` consume as a git dependency (ADR-006).
 
 ## Communication
 
@@ -31,6 +32,12 @@ routes, no Tauri, no runtime.
 - `dts` `include`/`exclude` keeps `*.stories.*` and `*.test.*` out of the type bundle.
 - `theme.css` is copied to `dist/styles/` by the `copyThemeCss` closeBundle plugin (Vite lib mode won't emit it otherwise - see [docs/learnings.md](docs/learnings.md)).
 - Published to public npm as `@pziel/pureui` (ADR-004, supersedes ADR-001). Apps depend on a registry version, never a `file:` link or a vendored tarball.
+- `crates/pure-delta-update` (ADR-006) is outside the npm package (`files: ["dist"]`) and outside Vitest (`test.exclude`), tsc (`include` is `src`/`config`) and Biome (its `target/` is gitignored). Test it with `cargo test` in the crate dir (PowerShell on this Windows checkout). Its dependency requirements must resolve to the versions already in the apps' `Cargo.lock` (`reqwest 0.13` with `rustls-no-provider`, the one `tauri-plugin-updater` pulls; `sha2 0.10`, `base64 0.22`), so an app never gets a duplicate crate. Release = bump `version` in its `Cargo.toml`, commit, push, then tag `pure-delta-update-vX.Y.Z` and push the tag; apps pin that tag.
+
+## Shared app logic (TS)
+
+- The delta-update controller (`createDeltaUpdateController` in [src/lib/updater/delta-controller.ts](src/lib/updater/delta-controller.ts)) logs through an injected `log(level, message)`: messages carry NO area prefix and use `key=value` (each app's adapter adds `[update] ` or `update: `). The toast sinks ([update-toast-sinks.ts](src/lib/updater/update-toast-sinks.ts)) take the app's sonner `toast` or ToastProvider `show` as a duck-typed parameter and never log - pureui imports no toast library.
+- Log-line parsing + search live in [src/lib/logging/](src/lib/logging/). `filterLogLines(lines, query, { kvFields })`: only `level`, `message` and the listed kv keys are search fields; any other `key:value` token is a bare substring on the raw line. Each app passes the kv keys its own backend emits.
 
 ## Features
 

@@ -73,3 +73,20 @@ pipeline for a small personal app set. The accepted cost is mixing app-build too
 component library; the `vite`/`vitest` peer deps are marked optional so component-only
 consumers are unaffected. A separate `@pziel/config` stays the escape hatch if the config
 surface outgrows the library.
+
+## ADR-006: Host the shared Rust delta-updater crate in this repo (`crates/pure-delta-update`)
+
+**Context:** All four Tauri apps carried a copy of `src-tauri/src/delta_update.rs` (bsdiff
+patch of the cached artifact, sha256 + minisign checks, full-download fallback) that drifted in
+log format, client setup and, for pureplayer, the `deltas.json` schema. The apps are
+separate git repos; a crates.io publish would need a new account and pipeline.
+
+**Decision:** Keep the crate in `crates/pure-delta-update` here and let apps consume it as a git
+dependency pinned to a `pure-delta-update-vX.Y.Z` tag. The crate holds the pure helpers and the
+command logic, generic over the Tauri `Runtime` and parameterised by `UpdaterConfig` (user agent,
+log prefix, timeouts); each app keeps two thin `#[tauri::command]` wrappers. The npm package
+stays `files: ["dist"]`, so the crate never ships to npm.
+
+**Why:** One repo already owns the shared release workflow and the TS updater flow, so the Rust
+half of the same feature lives beside them. A tag pin gives reproducible app builds without a
+registry. The accepted cost is a Rust toolchain dependency for anyone touching `crates/`.

@@ -117,6 +117,45 @@ jobs:
     secrets: inherit
 ```
 
+## Consuming the delta-updater crate
+
+`crates/pure-delta-update` is the Rust half of the in-app delta updater (bsdiff patch of the
+cached artifact, sha256 + minisign checks, full-download fallback). It is not part of the npm
+package. An app's `src-tauri/Cargo.toml` pins a tag:
+
+```toml
+pure-delta-update = { git = "https://github.com/piotrzielinski1994/pureui", tag = "pure-delta-update-v0.1.0" }
+```
+
+and keeps two thin commands:
+
+```rust
+const UPDATER: pure_delta_update::UpdaterConfig =
+    pure_delta_update::UpdaterConfig::new("myapp-updater", "update: ");
+
+#[tauri::command]
+pub async fn update_check(app: tauri::AppHandle) -> Result<Option<pure_delta_update::UpdateSummary>, String> {
+    pure_delta_update::check(&app, &UPDATER).await
+}
+
+#[tauri::command]
+pub async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
+    pure_delta_update::install(&app, &UPDATER).await
+}
+```
+
+Run its tests with `cargo test` inside `crates/pure-delta-update`.
+
+## Repo layout
+
+```
+src/          components, hooks and pure logic (the npm package)
+config/       shared biome / tsconfig / vite / vitest presets
+crates/       shared Rust crates for the apps' src-tauri (not published to npm)
+.github/      reusable Tauri release workflow
+docs/         design contract, ADRs, learnings, feature specs
+```
+
 ## Building components
 
 Read [docs/composed-components.md](docs/composed-components.md) and
