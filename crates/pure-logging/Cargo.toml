@@ -1,0 +1,18 @@
+[package]
+name = "pure-logging"
+version = "0.1.0"
+description = "Per-launch log file and tauri-plugin-log setup shared by the pure* Tauri apps"
+authors = ["Piotr Zieliński"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/piotrzielinski1994/pureui"
+publish = false
+
+[lib]
+name = "pure_logging"
+
+[dependencies]
+tauri = { version = "2", default-features = false }
+tauri-plugin-log = "2"
+log = "0.4"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
