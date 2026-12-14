@@ -173,3 +173,19 @@ describe("DEFAULT_THEME_COLORS with the theme machinery (R5 AC-004)", () => {
   });
 });
 
+describe("theme defaults docs (R5 AC-005)", () => {
+  // behavior: TC-008
+  it("should drop the no-catalog claims and name theme-defaults.ts beside theme.css if docs and sources are read", () => {
+    const stale = sourceFiles(resolve(repoRoot, "src")).filter((path) =>
+      /carries no catalog|no fixed catalog/.test(readFileSync(path, "utf8")),
+    );
+    const claude = readFileSync(resolve(repoRoot, "CLAUDE.md"), "utf8");
+    const uiSection = claude
+      .split(/\n## /)
+      .find((section) => section.startsWith("UI / design"));
+
+    expect(stale).toEqual([]);
+    expect(uiSection).toContain("theme-defaults.ts");
+    expect(uiSection).toContain("theme.css");
+  });
+});

@@ -25,6 +25,7 @@ routes, no Tauri, no runtime. The one exception is `crates/`, which holds the sh
 
 - Read [docs/design.md](docs/design.md) before any UI change - the shared visual contract (mirrored in the sibling app repos). Key rule: **no rounded corners anywhere** (`--radius` and every `--radius-*` pinned to `0rem` in [src/styles/theme.css](src/styles/theme.css)); never raise them or add `rounded-*`.
 - Tokens live in [src/styles/theme.css](src/styles/theme.css) and are the consistency anchor - always theme via the CSS tokens (`bg-background`, `text-foreground`, `border-border`, ...), never hard-coded hex, so light/dark and per-app custom themes both work.
+- `DEFAULT_THEME_COLORS` in [src/lib/theme/theme-defaults.ts](src/lib/theme/theme-defaults.ts) mirrors the `theme.css` `:root`/`.dark` app-token values (plus the editor hues) as the TS default catalog apps pass to the theme machinery; change `theme.css` and `theme-defaults.ts` together (a test pins all 36 app-token values).
 
 ## Build / packaging
 

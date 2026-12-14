@@ -1,7 +1,7 @@
 // A per-mode two-section color set, generic over the app's token-name types: the
-// app supplies its own AppToken / EditorToken unions and their name arrays, so
-// pureui carries no fixed catalog. `tokens` are the shadcn-style app CSS vars;
-// `editor` are the CodeMirror syntax hues.
+// app passes its token unions and name arrays (usually the default catalog in
+// theme-defaults.ts). `tokens` are the shadcn-style app CSS vars; `editor` are
+// the CodeMirror syntax hues.
 export type ThemeTokenSection<
   AppToken extends string,
   EditorToken extends string,

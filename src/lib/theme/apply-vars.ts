@@ -11,7 +11,7 @@ function cssVarName(token: string): string {
 // is accepted for caller symmetry (the active effective mode) but the var names
 // are mode-agnostic. Editor tokens are NOT written here - they flow through the
 // CodeMirror extensions instead. Generic over the app's token-name array: the
-// app passes its own APP_TOKENS in, pureui carries no catalog.
+// app passes APP_TOKENS in (from theme-defaults.ts or its own extension).
 export function applyThemeVars<AppToken extends string>(
   el: HTMLElement,
   _mode: EffectiveMode,
