@@ -151,3 +151,42 @@ describe("Toaster look (F1 AC-002)", () => {
   });
 });
 
+describe("Toaster theme (F1 AC-003)", () => {
+  // behavior: TC-003
+  it("should render the dark theme if the app mode is dark while the OS prefers light", async () => {
+    stubMatchMedia(false);
+    render(withTheme("dark", <Toaster />));
+
+    await showToast("Dark");
+
+    expect(toasterElement()).toHaveAttribute("data-sonner-theme", "dark");
+  });
+
+  // behavior: TC-004
+  it("should follow the OS preference live if the app mode is system", async () => {
+    const media = stubMatchMedia(true);
+    render(withTheme("system", <Toaster />));
+
+    await showToast("System");
+    expect(toasterElement()).toHaveAttribute("data-sonner-theme", "dark");
+
+    act(() => {
+      media.setPrefersDark(false);
+    });
+
+    await waitFor(() => {
+      expect(toasterElement()).toHaveAttribute("data-sonner-theme", "light");
+    });
+  });
+
+  // behavior: TC-005
+  it("should render and fall back to the system theme if no ThemeProvider is mounted", async () => {
+    stubMatchMedia(true);
+    render(<Toaster />);
+
+    await showToast("No provider");
+
+    expect(toasterElement()).toHaveAttribute("data-sonner-theme", "dark");
+  });
+});
+
