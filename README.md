@@ -146,6 +146,36 @@ pub async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
 
 Run its tests with `cargo test` inside `crates/pure-delta-update`.
 
+## Consuming the logging crate
+
+`crates/pure-logging` owns the per-launch log file (`<app>-YYYYMMDDHHMMSS.log`), the
+`tauri-plugin-log` setup and the frontend level mapping. It is not part of the npm package. An
+app's `src-tauri/Cargo.toml` pins a tag (and keeps `tauri-plugin-log` as a direct dependency):
+
+```toml
+pure-logging = { git = "https://github.com/piotrzielinski1994/pureui", tag = "pure-logging-v0.1.0" }
+```
+
+and keeps a config const plus two thin wrappers:
+
+```rust
+const LOGGING: pure_logging::LogConfig = pure_logging::LogConfig::new("myapp", module_path!());
+
+pub fn init<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    pure_logging::init(app, &LOGGING);
+}
+
+#[tauri::command]
+pub fn log_message(level: String, message: String) {
+    pure_logging::log_message(&LOGGING, &level, &message);
+}
+```
+
+`.with_debug_targets(&["webview"])` raises extra targets to `Debug`; `.with_format(f)` sets one
+line format on all 3 targets (stdout, log file, webview).
+
+Run its tests with `cargo test` inside `crates/pure-logging`.
+
 ## Repo layout
 
 ```

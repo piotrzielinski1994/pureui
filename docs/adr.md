@@ -124,3 +124,22 @@ the `FindBar`). `editorFind` ships in the main entry.
 CodeMirror instance per app; bundling it would duplicate `@codemirror/state`. A subpath entry adds
 exports and build config for no consumer gain. The accepted cost is that every consumer must install
 the three CodeMirror packages.
+
+## ADR-009: Host the shared Rust logging crate in this repo (`crates/pure-logging`)
+
+**Context:** All four Tauri apps carried a copy of `src-tauri/src/logging.rs` (per-launch log file
+name, `tauri-plugin-log` setup, frontend level mapping); a fix in one did not reach the others.
+They differ only in app name, extra `Debug` targets (`pureplayer`: `webview`) and a line format
+(`purequery`: redaction).
+
+**Decision:** A second crate under `crates/` (ADR-006 pattern), released by its own
+`pure-logging-vX.Y.Z` tag. It exposes plain functions (`init`, `log_message`, `log_level`,
+`launch_log_name`) parameterised by a `const` `LogConfig`; apps keep the const, a thin `init`
+and the `#[tauri::command] log_message` wrapper. `LogConfig.target` is the app's
+`module_path!()`, and the crate logs with `target: config.target`.
+
+**Why:** The `[<target>]` part of every line and the `level_for("<app>_lib")` `Debug` filter
+depend on the record target; a record emitted under `pure_logging` would change the line text
+and drop frontend `debug` lines. A Tauri plugin wrapper or a returned `Builder` were rejected:
+the first adds a second plugin name, the second leaves the error and starting-line code copied in
+each app. The accepted cost is a second git dependency on this repo per app.
