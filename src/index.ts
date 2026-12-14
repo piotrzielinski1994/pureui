@@ -202,6 +202,10 @@ export type {
   WindowController,
 } from "@/lib/window/window-controller";
 export { createNoopWindowController } from "@/lib/window/window-controller";
+export {
+  useWindowController,
+  WindowControllerProvider,
+} from "@/lib/window/window-controller-context";
 export { dragOverlayLabel } from "@/lib/workspace/drag-overlay-label";
 export type {
   PaneActionApi,
