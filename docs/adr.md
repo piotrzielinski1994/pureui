@@ -107,3 +107,20 @@ build; apps keep a direct `sonner` dependency and import `toast` from it.
 `Toaster` must resolve the same copy; bundling sonner into `dist` would split them and show no
 toasts. One owner gives one look in every app. The accepted cost is a new peer dependency and a
 breaking export removal in `0.22.0`.
+
+## ADR-008: CodeMirror is a pureui peer dependency, `editorFind` ships in the main entry
+
+**Context:** `purequery` and `purerequest` kept near-identical copies of the CodeMirror find panel
+(`editorFind`) that hosts the find bar. Moving it to pureui makes pureui import
+`@codemirror/search`, `@codemirror/state` and `@codemirror/view`. CodeMirror breaks when an app
+loads two copies of `@codemirror/state` ("Unrecognized extension value"). The alternative was a
+separate subpath entry (`@pziel/pureui/codemirror`) so apps without an editor skip CodeMirror.
+
+**Decision:** The three packages are `peerDependencies` (`^6.0.0`) and `devDependencies` of
+pureui and `external` in the lib build (with `react-dom/client`, which `editorFind` uses to mount
+the `FindBar`). `editorFind` ships in the main entry.
+
+**Why:** All four apps already install CodeMirror 6, so the peer adds no new install and keeps one
+CodeMirror instance per app; bundling it would duplicate `@codemirror/state`. A subpath entry adds
+exports and build config for no consumer gain. The accepted cost is that every consumer must install
+the three CodeMirror packages.

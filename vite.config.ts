@@ -77,7 +77,9 @@ export default defineConfig({
       external: [
         "react",
         "react-dom",
+        "react-dom/client",
         "react/jsx-runtime",
+        /^@codemirror\//,
         "vite",
         "vitest/config",
         "@vitejs/plugin-react",

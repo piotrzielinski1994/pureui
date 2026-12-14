@@ -36,6 +36,17 @@ export {
   DialogTitle,
   DialogTrigger,
 } from "@/components/dialog/dialog";
+export type { EditorFindOptions } from "@/components/find-bar/editor-find";
+export { editorFind } from "@/components/find-bar/editor-find";
+export type { FindBarProps } from "@/components/find-bar/find-bar";
+export {
+  FindBar,
+  FindBarClose,
+  FindBarCount,
+  FindBarInput,
+  FindBarNext,
+  FindBarPrevious,
+} from "@/components/find-bar/find-bar";
 export { Input } from "@/components/input/input";
 export {
   LogsPanel,
