@@ -176,3 +176,83 @@ describe("LogsPanelList rows (F2 AC-002)", () => {
   });
 });
 
+describe("LogsPanelSearch filter (F2 AC-003)", () => {
+  const pathLines = lines(
+    "[2026-12-14][INFO] open path=/a",
+    "[2026-12-14][INFO] open path=/b",
+  );
+
+  // behavior: TC-005
+  it("should filter by a kv field if the root lists it in kvFields", async () => {
+    const user = userEvent.setup();
+    render(
+      <LogsPanel lines={pathLines} kvFields={["path"]}>
+        <LogsPanelSearch />
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search logs" }),
+      "path:/a",
+    );
+
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveTextContent("path=/a");
+  });
+
+  // behavior: TC-006
+  it("should treat a field query as a bare term and match nothing if the root has no kvFields", async () => {
+    const user = userEvent.setup();
+    render(
+      <LogsPanel lines={pathLines}>
+        <LogsPanelSearch />
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search logs" }),
+      "path:/a",
+    );
+
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.getByText("No matching log lines.")).toBeInTheDocument();
+  });
+});
+
+describe("LogsPanel query state (F2 AC-006)", () => {
+  // behavior: TC-009
+  it("should keep the query and the filter if search and list remount under the same root", async () => {
+    const user = userEvent.setup();
+    const logLines = lines(
+      "[2026-12-14][WARN] slow",
+      "[2026-12-14][INFO] ready",
+    );
+    const { rerender } = render(
+      <LogsPanel lines={logLines}>
+        <LogsPanelSearch />
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search logs" }),
+      "level:warn",
+    );
+    rerender(<LogsPanel lines={logLines}>{null}</LogsPanel>);
+    rerender(
+      <LogsPanel lines={logLines}>
+        <LogsPanelSearch />
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    expect(screen.getByRole("searchbox", { name: "Search logs" })).toHaveValue(
+      "level:warn",
+    );
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveTextContent("slow");
+  });
+});
+

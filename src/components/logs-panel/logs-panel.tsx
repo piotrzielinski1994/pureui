@@ -4,9 +4,11 @@ import {
   type ReactNode,
   useContext,
   useMemo,
+  useState,
 } from "react";
 import { ScrollArea } from "@/components/scroll-area/scroll-area";
 import type { LogLevel, LogLine } from "@/lib/logging/log-line";
+import { filterLogLines } from "@/lib/logging/log-search";
 import { cn } from "@/lib/utils";
 
 const LEVEL_BADGE_CLASS: Record<LogLevel, string> = {
@@ -52,6 +54,8 @@ function LogLineRow({ line }: { line: LogLine }) {
 type LogsPanelContextValue = {
   lines: LogLine[];
   filtered: LogLine[];
+  query: string;
+  setQuery: (query: string) => void;
 };
 
 const LogsPanelContext = createContext<LogsPanelContextValue | null>(null);
@@ -66,11 +70,21 @@ function useLogsPanel(): LogsPanelContextValue {
 
 type LogsPanelProps = {
   lines: LogLine[];
+  kvFields?: readonly string[];
   children: ReactNode;
 };
 
-function LogsPanel({ lines, children }: LogsPanelProps) {
-  const value = useMemo(() => ({ lines, filtered: lines }), [lines]);
+function LogsPanel({ lines, kvFields, children }: LogsPanelProps) {
+  const [query, setQuery] = useState("");
+  const value = useMemo(
+    () => ({
+      lines,
+      filtered: filterLogLines(lines, query, { kvFields }),
+      query,
+      setQuery,
+    }),
+    [lines, query, kvFields],
+  );
   return (
     <LogsPanelContext.Provider value={value}>
       {children}
@@ -78,21 +92,42 @@ function LogsPanel({ lines, children }: LogsPanelProps) {
   );
 }
 
+function LogsPanelSearch(props: ComponentProps<"input">) {
+  const { query, setQuery } = useLogsPanel();
+  return (
+    <input
+      type="search"
+      aria-label="Search logs"
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+      {...props}
+    />
+  );
+}
+
 function LogsPanelList({
   className,
   ...props
 }: ComponentProps<typeof ScrollArea>) {
-  const { filtered } = useLogsPanel();
+  const { lines, filtered } = useLogsPanel();
   return (
     <ScrollArea className={cn("min-h-0 flex-1", className)} {...props}>
-      <ul aria-label="Application logs" className="p-2">
-        {filtered.map((line, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: append-only log lines (no reorder)
-          <LogLineRow key={index} line={line} />
-        ))}
-      </ul>
+      {lines.length === 0 ? (
+        <p className="p-3 text-muted-foreground">
+          No application logs yet this session.
+        </p>
+      ) : filtered.length === 0 ? (
+        <p className="p-3 text-muted-foreground">No matching log lines.</p>
+      ) : (
+        <ul aria-label="Application logs" className="p-2">
+          {filtered.map((line, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: append-only log lines (no reorder)
+            <LogLineRow key={index} line={line} />
+          ))}
+        </ul>
+      )}
     </ScrollArea>
   );
 }
 
-export { LogsPanel, LogsPanelList };
+export { LogsPanel, LogsPanelList, LogsPanelSearch };
