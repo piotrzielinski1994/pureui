@@ -47,6 +47,11 @@ export {
   FindBarNext,
   FindBarPrevious,
 } from "@/components/find-bar/find-bar";
+export {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/hover-card/hover-card";
 export { Input } from "@/components/input/input";
 export {
   LogsPanel,
@@ -106,6 +111,12 @@ export {
   useThemeToggle,
 } from "@/components/theme/theme-context";
 export { Toaster } from "@/components/toaster/toaster";
+export {
+  TokenSuggestion,
+  TokenSuggestionName,
+  TokenSuggestionSource,
+  TokenSuggestions,
+} from "@/components/token-suggestions/token-suggestions";
 export type {
   UpdateNotify,
   UpdatesSectionProps,
