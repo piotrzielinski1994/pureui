@@ -293,3 +293,33 @@ export {
   splitPane,
   updatePane,
 } from "@/lib/workspace/panes";
+export type { TreeNodeLike } from "@/lib/workspace/tree-edit";
+export {
+  containsId,
+  findNode,
+  insertNode,
+  isTreeFolder,
+  removeNode,
+} from "@/lib/workspace/tree-edit";
+export type {
+  DropPosition,
+  MoveTarget,
+  NodeLocation,
+} from "@/lib/workspace/tree-locate";
+export {
+  ancestorIds,
+  dropTarget,
+  emptyZoneId,
+  locateNode,
+  parseEmptyZoneId,
+  projectDropPosition,
+  ROOT_ZONE_ID,
+  rawDropTarget,
+} from "@/lib/workspace/tree-locate";
+export { moveNode, moveNodes } from "@/lib/workspace/tree-move";
+export {
+  allFolderIds,
+  flattenSelectable,
+  rangeBetween,
+  resolveFolderTarget,
+} from "@/lib/workspace/tree-select";
