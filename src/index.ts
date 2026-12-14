@@ -153,9 +153,14 @@ export type {
 export { applyDefaults, diffOverrides } from "@/lib/theme/overrides";
 export type {
   AppTokenName,
+  DefaultThemeColors,
   EditorTokenName,
 } from "@/lib/theme/theme-defaults";
-export { APP_TOKENS, EDITOR_TOKENS } from "@/lib/theme/theme-defaults";
+export {
+  APP_TOKENS,
+  DEFAULT_THEME_COLORS,
+  EDITOR_TOKENS,
+} from "@/lib/theme/theme-defaults";
 export { themeToggleMessage } from "@/lib/theme/toggle-message";
 export type { AppVersionDeps } from "@/lib/updater/app-version";
 export {

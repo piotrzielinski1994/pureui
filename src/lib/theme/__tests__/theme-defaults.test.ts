@@ -94,3 +94,82 @@ describe("theme token catalog (R5 AC-001)", () => {
   });
 });
 
+describe("DEFAULT_THEME_COLORS shape (R5 AC-002)", () => {
+  // behavior: TC-002
+  it("should hold every app and editor token as an oklch value in both modes if the defaults are imported", () => {
+    for (const mode of MODES) {
+      const { tokens, editor } = DEFAULT_THEME_COLORS[mode];
+      expect(Object.keys(tokens).sort()).toEqual([...APP_TOKEN_NAMES].sort());
+      expect(Object.keys(editor).sort()).toEqual(
+        [...EDITOR_TOKEN_NAMES].sort(),
+      );
+      for (const value of [
+        ...Object.values(tokens),
+        ...Object.values(editor),
+      ]) {
+        expect(value).toMatch(/^oklch\(/);
+      }
+    }
+  });
+});
+
+describe("DEFAULT_THEME_COLORS mirrors theme.css (R5 AC-003)", () => {
+  const cases = MODES.flatMap((mode) =>
+    APP_TOKEN_NAMES.map((token) => ({ mode, token })),
+  );
+
+  // behavior: TC-004
+  it.each(cases)(
+    "should equal the theme.css --$token value if the $mode default is read",
+    ({ mode, token }) => {
+      const tokens = DEFAULT_THEME_COLORS[mode].tokens as Record<
+        string,
+        string
+      >;
+
+      expect(cssVar(mode, token)).toBeDefined();
+      expect(normalize(tokens[token])).toBe(cssVar(mode, token));
+    },
+  );
+
+  // behavior: TC-005
+  it("should keep the alpha of the dark border and input if both sources are read", () => {
+    expect(DEFAULT_THEME_COLORS.dark.tokens.border).toBe("oklch(1 0 0 / 10%)");
+    expect(DEFAULT_THEME_COLORS.dark.tokens.input).toBe("oklch(1 0 0 / 15%)");
+    expect(cssVar("dark", "border")).toBe("oklch(1 0 0 / 10%)");
+    expect(cssVar("dark", "input")).toBe("oklch(1 0 0 / 15%)");
+  });
+});
+
+describe("DEFAULT_THEME_COLORS with the theme machinery (R5 AC-004)", () => {
+  // behavior: TC-006
+  it("should fill every token from the defaults and diff to nothing if passed to applyDefaults and diffOverrides", () => {
+    const empty = {
+      light: { tokens: {}, editor: {} },
+      dark: { tokens: {}, editor: {} },
+    };
+
+    const effective = applyDefaults(empty, DEFAULT_THEME_COLORS);
+    const diff = diffOverrides(
+      DEFAULT_THEME_COLORS,
+      DEFAULT_THEME_COLORS,
+      APP_TOKENS,
+      EDITOR_TOKENS,
+    );
+
+    for (const mode of MODES) {
+      expect(Object.keys(effective[mode].tokens)).toHaveLength(18);
+      expect(Object.keys(effective[mode].editor)).toHaveLength(9);
+      expect(effective[mode]).toEqual(DEFAULT_THEME_COLORS[mode]);
+      expect(diff[mode]).toEqual({ tokens: {}, editor: {} });
+    }
+  });
+
+  // behavior: TC-007
+  it("should export the catalog and the defaults if the package index is imported", () => {
+    expect(pureui.APP_TOKENS).toBeDefined();
+    expect(pureui.EDITOR_TOKENS).toBeDefined();
+    expect(pureui.DEFAULT_THEME_COLORS).toBeDefined();
+  });
+});
+
