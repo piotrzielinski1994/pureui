@@ -43,37 +43,3 @@ export function createSonnerUpdateToastSink(
     },
   };
 }
-
-export type UpdateToastActionHandle = {
-  update: (label: string) => void;
-  clearAction: () => void;
-};
-
-export type ShowUpdateToast = (
-  message: string,
-  options: {
-    persistent: boolean;
-    action: { label: string; onClick: () => void };
-  },
-) => UpdateToastActionHandle;
-
-export function createHandleUpdateToastSink(
-  show: ShowUpdateToast,
-): UpdateToastSink {
-  return {
-    present: ({ message, onUpdateNow }) => {
-      const handle = show(message, {
-        persistent: true,
-        action: { label: UPDATE_NOW, onClick: onUpdateNow },
-      });
-      return {
-        progress: (label) => {
-          handle.clearAction();
-          handle.update(label);
-        },
-        installing: () => {},
-        failed: () => {},
-      };
-    },
-  };
-}

@@ -171,13 +171,10 @@ export {
   createUpdateController,
 } from "@/lib/updater/update-controller";
 export type {
-  ShowUpdateToast,
   SonnerToastLike,
   SonnerToastOptions,
-  UpdateToastActionHandle,
 } from "@/lib/updater/update-toast-sinks";
 export {
-  createHandleUpdateToastSink,
   createSonnerUpdateToastSink,
   UPDATE_TOAST_ID,
 } from "@/lib/updater/update-toast-sinks";

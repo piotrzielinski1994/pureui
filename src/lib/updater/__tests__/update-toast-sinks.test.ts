@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as pureui from "@/index";
 import { showUpdateToast } from "@/lib/updater/show-update-toast";
 import type { UpdateInfo } from "@/lib/updater/update-controller";
 import {
-  createHandleUpdateToastSink,
   createSonnerUpdateToastSink,
   type SonnerToastOptions,
   UPDATE_TOAST_ID,
@@ -92,73 +92,11 @@ describe("createSonnerUpdateToastSink", () => {
   });
 });
 
-describe("createHandleUpdateToastSink", () => {
-  function showFake() {
-    const handle = { update: vi.fn(), clearAction: vi.fn() };
-    const show = vi.fn(
-      (
-        _message: string,
-        _options: {
-          persistent: boolean;
-          action: { label: string; onClick: () => void };
-        },
-      ) => handle,
-    );
-    return { show, handle };
-  }
-
-  // side-effect-contract: an available update opens one persistent toast with the version and an "Update now" action.
-  it("should show a persistent toast with the version and an Update now action", () => {
-    const { show } = showFake();
-
-    showUpdateToast(createHandleUpdateToastSink(show), makeUpdate());
-
-    expect(show).toHaveBeenCalledTimes(1);
-    const [message, options] = show.mock.calls[0];
-    expect(message).toBe("Update available: 0.2.0");
-    expect(options.persistent).toBe(true);
-    expect(options.action.label).toBe("Update now");
+describe("update toast sink (F1 AC-006, AC-007)", () => {
+  // behavior: TC-008
+  it("should export only the sonner update toast sink if the package index is imported", () => {
+    expect(typeof pureui.createSonnerUpdateToastSink).toBe("function");
+    expect(pureui).not.toHaveProperty("createHandleUpdateToastSink");
   });
 
-  // behavior: once download starts the action is cleared and the same handle shows the progress label, then relaunch runs.
-  it("should replace the action with the progress label on the same handle and relaunch", async () => {
-    const { show, handle } = showFake();
-    const relaunch = vi.fn(async () => {});
-    const downloadAndInstall = vi.fn(
-      async (onProgress: (pct: number) => void) => {
-        onProgress(50);
-      },
-    );
-    showUpdateToast(
-      createHandleUpdateToastSink(show),
-      makeUpdate({ downloadAndInstall, relaunch }),
-    );
-
-    show.mock.calls[0][1].action.onClick();
-    await flush();
-
-    expect(handle.clearAction).toHaveBeenCalled();
-    expect(handle.update).toHaveBeenLastCalledWith("Downloading… 50%");
-    expect(relaunch).toHaveBeenCalledTimes(1);
-  });
-
-  // behavior: installing and failed are no-ops (no Installing or error toast).
-  it("should not show an Installing or error toast if the flow fails", async () => {
-    const { show, handle } = showFake();
-    const downloadAndInstall = vi.fn(async () => {
-      throw new Error("network down");
-    });
-    showUpdateToast(
-      createHandleUpdateToastSink(show),
-      makeUpdate({ downloadAndInstall }),
-    );
-
-    show.mock.calls[0][1].action.onClick();
-    await flush();
-
-    expect(show).toHaveBeenCalledTimes(1);
-    expect(handle.update.mock.calls.map(([label]) => label)).toEqual([
-      "Downloading… 0%",
-    ]);
-  });
 });
