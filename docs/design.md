@@ -64,6 +64,14 @@ building or changing any component. Tokens live in
 - **Toggles are square switches, theme-token colored, no rounded pill.** `role="switch"` + `aria-checked`, a `bg-primary` (on) / `bg-input/40` (off) track with a `bg-background` knob that shifts via `translate-x`. shadcn's switch is a rounded pill - hand-roll the square one.
 - **Every `Select` sets `position="popper"` on its `SelectContent`.** The Radix default (`item-aligned`) mispositions inside a scrollable/flex panel and can render with no visible options. (jsdom can't open a Radix Select, so this is a standing rule, not unit-testable.)
 
+## Logs
+
+- **Use the pureui `LogsPanel` parts for every application log viewer** (`LogsPanel` root + `LogsPanelSearch` / `LogsPanelList` / `LogsPanelClear`); the app places them in its own container (toolbar or tab bar).
+- Each line: muted timestamp, a small uppercase level badge (error `text-red-600 dark:text-red-400`, warn `text-amber-600 dark:text-amber-400`, info `text-blue-600 dark:text-blue-400`, debug/trace muted), muted message text; each `key=value` token renders the key + `=` orange (`text-orange-600 dark:text-orange-400`) and the value `text-foreground`. Concrete Tailwind scales on purpose: `--primary` is near-white in the neutral dark theme, so a `text-primary` accent would vanish against `--foreground`.
+- The search input mirrors the same scheme through a highlight layer behind a transparent-text input: for any `key:value` token the key is orange, the value `text-foreground`, a bare term muted.
+- The list sticks to the bottom only while the user is at the bottom (within 8 px); after scrolling up, new lines do not move the view.
+- `size="touch"` on the search and Clear gives a 44 px hit target for phone layouts; desktop keeps `default`.
+
 ## Accessibility
 
 - Purely-visual affordances (resize handles, status dots) are `aria-hidden` or carry an explicit non-leaking label so they don't pollute the accessible name of their container.

@@ -425,3 +425,13 @@ describe("LogsPanel sizes (F2 AC-009)", () => {
   });
 });
 
+describe("logs docs (F2 AC-012)", () => {
+  // behavior: TC-017
+  it("should name LogsPanel in CLAUDE.md and docs/design.md if the docs are read", () => {
+    const claude = readFileSync(resolve(repoRoot, "CLAUDE.md"), "utf8");
+    const design = readFileSync(resolve(repoRoot, "docs/design.md"), "utf8");
+
+    expect(claude).toContain("LogsPanel");
+    expect(design).toContain("LogsPanel");
+  });
+});
