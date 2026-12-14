@@ -118,6 +118,17 @@ export {
   TokenSuggestions,
 } from "@/components/token-suggestions/token-suggestions";
 export type {
+  DropIndicator,
+  TreeDndState,
+} from "@/components/tree/tree-dnd";
+export { TreeDndProvider, useTreeDnd } from "@/components/tree/tree-dnd";
+export type { TreeNavState } from "@/components/tree/tree-nav";
+export {
+  openContextMenuOnKey,
+  TreeNavProvider,
+  useTreeNav,
+} from "@/components/tree/tree-nav";
+export type {
   UpdateNotify,
   UpdatesSectionProps,
 } from "@/components/updater/updates-section";
