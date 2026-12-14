@@ -88,6 +88,7 @@ export {
   useThemeOptional,
   useThemeToggle,
 } from "@/components/theme/theme-context";
+export { Toaster } from "@/components/toaster/toaster";
 export type {
   UpdateNotify,
   UpdatesSectionProps,

@@ -1,0 +1,126 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { toast } from "sonner";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { type ThemeMode, ThemeProvider, Toaster } from "@/index";
+
+type Colors = { light: Record<string, string>; dark: Record<string, string> };
+
+const COLORS: Colors = { light: {}, dark: {} };
+
+function stubMatchMedia(prefersDark: boolean) {
+  let dark = prefersDark;
+  const listeners = new Set<(event: { matches: boolean }) => void>();
+  window.matchMedia = ((query: string) => {
+    const isDarkQuery = query.includes("prefers-color-scheme: dark");
+    return {
+      get matches() {
+        return isDarkQuery ? dark : false;
+      },
+      media: query,
+      onchange: null,
+      addEventListener: (
+        _type: string,
+        listener: (event: { matches: boolean }) => void,
+      ) => {
+        if (isDarkQuery) {
+          listeners.add(listener);
+        }
+      },
+      removeEventListener: (
+        _type: string,
+        listener: (event: { matches: boolean }) => void,
+      ) => {
+        listeners.delete(listener);
+      },
+      addListener: (listener: (event: { matches: boolean }) => void) => {
+        if (isDarkQuery) {
+          listeners.add(listener);
+        }
+      },
+      removeListener: (listener: (event: { matches: boolean }) => void) => {
+        listeners.delete(listener);
+      },
+      dispatchEvent: () => true,
+    } as unknown as MediaQueryList;
+  }) as typeof window.matchMedia;
+  return {
+    setPrefersDark(value: boolean) {
+      dark = value;
+      for (const listener of listeners) {
+        listener({ matches: value });
+      }
+    },
+  };
+}
+
+function withTheme(mode: ThemeMode, children: ReactNode) {
+  return (
+    <ThemeProvider
+      mode={mode}
+      colors={COLORS}
+      setMode={() => {}}
+      setColors={() => {}}
+      computeEffectiveColors={(colors: Colors) => colors}
+      applyVars={() => {}}
+    >
+      {children}
+    </ThemeProvider>
+  );
+}
+
+function toasterElement(): HTMLElement {
+  const element = document.querySelector<HTMLElement>("[data-sonner-toaster]");
+  if (!element) {
+    throw new Error("no sonner toaster list rendered");
+  }
+  return element;
+}
+
+async function showToast(text: string) {
+  act(() => {
+    toast(text);
+  });
+  await screen.findByText(text);
+}
+
+function normalize(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+afterEach(() => {
+  act(() => {
+    toast.dismiss();
+  });
+  vi.useRealTimers();
+  document.documentElement.classList.remove("dark");
+  // @ts-expect-error - drop the stub so the next test starts clean.
+  window.matchMedia = undefined;
+});
+
+describe("Toaster defaults (F1 AC-001)", () => {
+  // behavior: TC-001
+  it("should show a toast bottom-right and dismiss it after 4000 ms if rendered with no props", () => {
+    vi.useFakeTimers();
+    render(<Toaster />);
+
+    act(() => {
+      toast("Hello");
+    });
+    act(() => {
+      vi.advanceTimersByTime(3999);
+    });
+
+    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(toasterElement()).toHaveAttribute("data-y-position", "bottom");
+    expect(toasterElement()).toHaveAttribute("data-x-position", "right");
+
+    act(() => {
+      vi.advanceTimersByTime(201);
+    });
+
+    expect(screen.queryByText("Hello")).not.toBeInTheDocument();
+  });
+});
+
