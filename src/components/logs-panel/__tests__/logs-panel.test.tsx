@@ -221,6 +221,44 @@ describe("LogsPanelSearch filter (F2 AC-003)", () => {
   });
 });
 
+describe("LogsPanelSearch highlight (F2 AC-004)", () => {
+  // behavior: TC-007
+  it("should tint key, value and bare terms behind a transparent input if a query is typed", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <LogsPanel lines={[]}>
+        <LogsPanelSearch />
+      </LogsPanel>,
+    );
+    const input = screen.getByRole("searchbox", { name: "Search logs" });
+
+    await user.type(input, "level:error foo");
+
+    expect(screen.getByText("level:")).toHaveClass(
+      "text-orange-600",
+      "dark:text-orange-400",
+    );
+    expect(screen.getByText("error")).toHaveClass("text-foreground");
+    expect(screen.getByText("foo")).toHaveClass("text-muted-foreground");
+    expect(input).toHaveClass("text-transparent");
+    expect(input).toHaveAttribute("autocomplete", "off");
+    expect(input).toHaveAttribute("autocorrect", "off");
+    expect(input).toHaveAttribute("autocapitalize", "off");
+    expect(input).toHaveAttribute("spellcheck", "false");
+    expect(input).toHaveAttribute("placeholder", "level:error ...");
+
+    rerender(
+      <LogsPanel lines={[]}>
+        <LogsPanelSearch placeholder="level:error path:/x ..." />
+      </LogsPanel>,
+    );
+
+    expect(
+      screen.getByRole("searchbox", { name: "Search logs" }),
+    ).toHaveAttribute("placeholder", "level:error path:/x ...");
+  });
+});
+
 describe("LogsPanel query state (F2 AC-006)", () => {
   // behavior: TC-009
   it("should keep the query and the filter if search and list remount under the same root", async () => {

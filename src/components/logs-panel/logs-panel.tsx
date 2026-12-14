@@ -8,7 +8,11 @@ import {
 } from "react";
 import { ScrollArea } from "@/components/scroll-area/scroll-area";
 import type { LogLevel, LogLine } from "@/lib/logging/log-line";
-import { filterLogLines } from "@/lib/logging/log-search";
+import {
+  filterLogLines,
+  type HighlightSegment,
+  highlightLogSearch,
+} from "@/lib/logging/log-search";
 import { cn } from "@/lib/utils";
 
 const LEVEL_BADGE_CLASS: Record<LogLevel, string> = {
@@ -22,6 +26,15 @@ const LEVEL_BADGE_CLASS: Record<LogLevel, string> = {
 const KV_KEY_CLASS = "text-orange-600 dark:text-orange-400";
 const KV_VALUE_CLASS = "text-foreground";
 const KV_TOKEN = /^([A-Za-z_]+)=(\S+)$/;
+
+const SEARCH_SEGMENT_CLASS: Record<HighlightSegment["kind"], string> = {
+  key: KV_KEY_CLASS,
+  value: KV_VALUE_CLASS,
+  plain: "text-muted-foreground",
+};
+
+const SEARCH_BOX =
+  "h-5 w-full px-2 text-xs leading-5 whitespace-pre overflow-hidden";
 
 function LogLineRow({ line }: { line: LogLine }) {
   return (
@@ -92,16 +105,45 @@ function LogsPanel({ lines, kvFields, children }: LogsPanelProps) {
   );
 }
 
-function LogsPanelSearch(props: ComponentProps<"input">) {
+function LogsPanelSearch({
+  className,
+  placeholder = "level:error ...",
+  ...props
+}: ComponentProps<"input">) {
   const { query, setQuery } = useLogsPanel();
   return (
-    <input
-      type="search"
-      aria-label="Search logs"
-      value={query}
-      onChange={(event) => setQuery(event.target.value)}
-      {...props}
-    />
+    <div className={cn("relative w-52 bg-background", className)}>
+      <div
+        aria-hidden="true"
+        className={cn(
+          SEARCH_BOX,
+          "pointer-events-none absolute inset-0 flex items-center border border-transparent",
+        )}
+      >
+        {highlightLogSearch(query).map((segment, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed split-order segments of one query
+          <span key={index} className={SEARCH_SEGMENT_CLASS[segment.kind]}>
+            {segment.text}
+          </span>
+        ))}
+      </div>
+      <input
+        type="search"
+        aria-label="Search logs"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={placeholder}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        className={cn(
+          SEARCH_BOX,
+          "relative border bg-transparent text-transparent caret-foreground placeholder:text-muted-foreground focus:outline-none",
+        )}
+        {...props}
+      />
+    </div>
   );
 }
 
