@@ -435,3 +435,69 @@ describe("logs docs (F2 AC-012)", () => {
     expect(design).toContain("LogsPanel");
   });
 });
+
+describe("LogsPanel parts keep their behaviour when the caller passes handlers", () => {
+  // behavior: verifier edge case (caller props must not replace part behaviour)
+  it("should still filter the list if the caller passes onChange to LogsPanelSearch", async () => {
+    const onChange = vi.fn();
+    render(
+      <LogsPanel
+        lines={lines(
+          "[2026-12-14 10:00:01][INFO] alpha",
+          "[2026-12-14 10:00:02][INFO] beta",
+        )}
+      >
+        <LogsPanelSearch onChange={onChange} />
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search logs" }),
+      "beta",
+    );
+
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveTextContent("beta");
+    expect(onChange).toHaveBeenCalled();
+  });
+
+  // behavior: verifier edge case
+  it("should still call onClear if the caller passes onClick to LogsPanelClear", async () => {
+    const onClear = vi.fn();
+    const onClick = vi.fn();
+    render(
+      <LogsPanel
+        lines={lines("[2026-12-14 10:00:01][INFO] alpha")}
+        onClear={onClear}
+      >
+        <LogsPanelClear onClick={onClick} />
+      </LogsPanel>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear logs" }));
+
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  // behavior: verifier edge case (AC-002 one li per line)
+  it("should render exactly one list item per visible line if lines are shown", () => {
+    render(
+      <LogsPanel
+        lines={lines(
+          "[2026-12-14 10:00:01][INFO] alpha",
+          "[2026-12-14 10:00:02][INFO] beta",
+        )}
+      >
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    expect(
+      within(
+        screen.getByRole("list", { name: "Application logs" }),
+      ).getAllByRole("listitem", { hidden: true }),
+    ).toHaveLength(2);
+  });
+});

@@ -140,6 +140,7 @@ function LogsPanelSearch({
   className,
   size,
   placeholder = "level:error ...",
+  onChange,
   ...props
 }: Omit<ComponentProps<"input">, "size"> &
   VariantProps<typeof logsSearchBoxVariants>) {
@@ -164,18 +165,21 @@ function LogsPanelSearch({
       <input
         type="search"
         aria-label="Search logs"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder={placeholder}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
+        {...props}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          onChange?.(event);
+        }}
+        placeholder={placeholder}
         className={cn(
           boxClass,
-          "relative border bg-transparent text-transparent caret-foreground placeholder:text-muted-foreground focus:outline-none",
+          "relative border bg-transparent text-transparent caret-foreground placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:appearance-none",
         )}
-        {...props}
       />
     </div>
   );
@@ -183,10 +187,11 @@ function LogsPanelSearch({
 
 function LogsPanelList({
   className,
+  onScrollCapture,
   ...props
 }: ComponentProps<typeof ScrollArea>) {
   const { lines, filtered } = useLogsPanel();
-  const endRef = useRef<HTMLLIElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
   const isPinnedRef = useRef(true);
 
   useEffect(() => {
@@ -198,8 +203,10 @@ function LogsPanelList({
 
   return (
     <ScrollArea
+      {...props}
       className={cn("min-h-0 flex-1", className)}
       onScrollCapture={(event) => {
+        onScrollCapture?.(event);
         const viewport = event.target;
         if (!(viewport instanceof HTMLElement)) {
           return;
@@ -208,7 +215,6 @@ function LogsPanelList({
           viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <
           STICK_TO_BOTTOM_PX;
       }}
-      {...props}
     >
       {lines.length === 0 ? (
         <p className="p-3 text-muted-foreground">
@@ -217,13 +223,15 @@ function LogsPanelList({
       ) : filtered.length === 0 ? (
         <p className="p-3 text-muted-foreground">No matching log lines.</p>
       ) : (
-        <ul aria-label="Application logs" className="p-2">
-          {filtered.map((line, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: append-only log lines (no reorder)
-            <LogLineRow key={index} line={line} />
-          ))}
-          <li ref={endRef} aria-hidden="true" />
-        </ul>
+        <>
+          <ul aria-label="Application logs" className="p-2">
+            {filtered.map((line, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: append-only log lines (no reorder)
+              <LogLineRow key={index} line={line} />
+            ))}
+          </ul>
+          <div ref={endRef} aria-hidden="true" />
+        </>
       )}
     </ScrollArea>
   );
@@ -232,6 +240,7 @@ function LogsPanelList({
 function LogsPanelClear({
   className,
   size,
+  onClick,
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof logsClearVariants>) {
   const { lines, onClear } = useLogsPanel();
@@ -243,9 +252,12 @@ function LogsPanelClear({
       type="button"
       aria-label="Clear logs"
       title="Clear"
-      onClick={onClear}
-      className={cn(logsClearVariants({ size }), className)}
       {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        onClear();
+      }}
+      className={cn(logsClearVariants({ size }), className)}
     >
       <Trash2 className="size-3.5" />
     </button>
