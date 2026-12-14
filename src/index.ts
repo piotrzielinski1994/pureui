@@ -97,6 +97,16 @@ export {
   installBrowserDefaultGuards,
   isReservedBrowserShortcut,
 } from "@/lib/browser/browser-defaults";
+export type { LogLevel, LogLine } from "@/lib/logging/log-line";
+export { parseLogLine } from "@/lib/logging/log-line";
+export type {
+  HighlightSegment,
+  LogSearchOptions,
+} from "@/lib/logging/log-search";
+export {
+  filterLogLines,
+  highlightLogSearch,
+} from "@/lib/logging/log-search";
 export { useIsMobile } from "@/lib/responsive/use-is-mobile";
 export { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 export type { SettingsStore } from "@/lib/settings/store";
