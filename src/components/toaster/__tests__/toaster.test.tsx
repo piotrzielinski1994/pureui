@@ -124,3 +124,30 @@ describe("Toaster defaults (F1 AC-001)", () => {
   });
 });
 
+describe("Toaster look (F1 AC-002)", () => {
+  // behavior: TC-002
+  it("should render square toasts coloured by the theme tokens if a toast is shown", async () => {
+    render(<Toaster />);
+
+    await showToast("Square");
+
+    const toastElement = screen
+      .getByText("Square")
+      .closest<HTMLElement>("[data-sonner-toast]");
+    expect(toastElement?.className ?? "").not.toMatch(/rounded/);
+    const style = toasterElement().style;
+    expect(style.getPropertyValue("--border-radius").trim()).toMatch(
+      /^0(px|rem)?$/,
+    );
+    expect(normalize(style.getPropertyValue("--normal-bg"))).toBe(
+      "var(--popover)",
+    );
+    expect(normalize(style.getPropertyValue("--normal-text"))).toBe(
+      "var(--popover-foreground)",
+    );
+    expect(normalize(style.getPropertyValue("--normal-border"))).toBe(
+      "var(--border)",
+    );
+  });
+});
+
