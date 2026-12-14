@@ -99,3 +99,49 @@ describe("log stream adapters (F2 AC-010)", () => {
   });
 });
 
+describe("useLogStream (F2 AC-011)", () => {
+  // side-effect-contract: TC-016 - subscribe once per pair, unsubscribe on unmount.
+  it("should subscribe once and unsubscribe once on unmount if subscribe resolved first", async () => {
+    const fake = deferredStream();
+    const unsubscribe = vi.fn();
+    const onLine = vi.fn();
+
+    const { rerender, unmount } = renderHook(
+      ({ stream }: { stream: LogStream }) => useLogStream(stream, onLine),
+      { initialProps: { stream: fake.stream } },
+    );
+    rerender({ stream: fake.stream });
+    fake.resolve(unsubscribe);
+    await flush();
+
+    expect(fake.subscribe).toHaveBeenCalledTimes(1);
+    expect(unsubscribe).not.toHaveBeenCalled();
+
+    unmount();
+    await flush();
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  // side-effect-contract: TC-016 - a late subscribe after unmount is torn down at once.
+  it("should unsubscribe as soon as subscribe resolves if the component unmounted first", async () => {
+    const fake = deferredStream();
+    const unsubscribe = vi.fn();
+
+    const { unmount } = renderHook(() => useLogStream(fake.stream, vi.fn()));
+    unmount();
+    fake.resolve(unsubscribe);
+    await flush();
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  // behavior: TC-016 - an undefined stream falls back to the noop.
+  it("should mount and unmount without throwing if the stream is undefined", async () => {
+    expect(() => {
+      const { unmount } = renderHook(() => useLogStream(undefined, vi.fn()));
+      unmount();
+    }).not.toThrow();
+    await flush();
+  });
+});

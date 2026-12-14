@@ -113,6 +113,7 @@ export {
   createNoopLogStream,
   createPluginLogStream,
 } from "@/lib/logging/log-stream";
+export { useLogStream } from "@/lib/logging/use-log-stream";
 export { useIsMobile } from "@/lib/responsive/use-is-mobile";
 export { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 export type { SettingsStore } from "@/lib/settings/store";
