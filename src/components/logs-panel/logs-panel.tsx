@@ -3,7 +3,9 @@ import {
   createContext,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { ScrollArea } from "@/components/scroll-area/scroll-area";
@@ -26,6 +28,7 @@ const LEVEL_BADGE_CLASS: Record<LogLevel, string> = {
 const KV_KEY_CLASS = "text-orange-600 dark:text-orange-400";
 const KV_VALUE_CLASS = "text-foreground";
 const KV_TOKEN = /^([A-Za-z_]+)=(\S+)$/;
+const STICK_TO_BOTTOM_PX = 8;
 
 const SEARCH_SEGMENT_CLASS: Record<HighlightSegment["kind"], string> = {
   key: KV_KEY_CLASS,
@@ -152,8 +155,30 @@ function LogsPanelList({
   ...props
 }: ComponentProps<typeof ScrollArea>) {
   const { lines, filtered } = useLogsPanel();
+  const endRef = useRef<HTMLLIElement>(null);
+  const isPinnedRef = useRef(true);
+
+  useEffect(() => {
+    if (filtered.length === 0 || !isPinnedRef.current) {
+      return;
+    }
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [filtered.length]);
+
   return (
-    <ScrollArea className={cn("min-h-0 flex-1", className)} {...props}>
+    <ScrollArea
+      className={cn("min-h-0 flex-1", className)}
+      onScrollCapture={(event) => {
+        const viewport = event.target;
+        if (!(viewport instanceof HTMLElement)) {
+          return;
+        }
+        isPinnedRef.current =
+          viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <
+          STICK_TO_BOTTOM_PX;
+      }}
+      {...props}
+    >
       {lines.length === 0 ? (
         <p className="p-3 text-muted-foreground">
           No application logs yet this session.
@@ -166,6 +191,7 @@ function LogsPanelList({
             // biome-ignore lint/suspicious/noArrayIndexKey: append-only log lines (no reorder)
             <LogLineRow key={index} line={line} />
           ))}
+          <li ref={endRef} aria-hidden="true" />
         </ul>
       )}
     </ScrollArea>

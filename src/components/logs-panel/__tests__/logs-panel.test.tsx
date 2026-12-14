@@ -294,3 +294,59 @@ describe("LogsPanel query state (F2 AC-006)", () => {
   });
 });
 
+describe("LogsPanelList auto-scroll (F2 AC-007)", () => {
+  const base = lines("[2026-12-14][INFO] one", "[2026-12-14][INFO] two");
+  const three = [...base, ...lines("[2026-12-14][INFO] three")];
+  const four = [...three, ...lines("[2026-12-14][INFO] four")];
+
+  // behavior: TC-010
+  it("should scroll the last line into view on mount and on a new line if the viewport is at the bottom", () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { rerender } = render(
+      <LogsPanel lines={base}>
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    expect(scrollIntoView).toHaveBeenCalled();
+    scrollIntoView.mockClear();
+
+    rerender(
+      <LogsPanel lines={three}>
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  // behavior: TC-011
+  it("should stop following new lines if the user scrolled up and resume if scrolled back to the bottom", () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { container, rerender } = render(
+      <LogsPanel lines={base}>
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    scrollTo(container, 100);
+    scrollIntoView.mockClear();
+    rerender(
+      <LogsPanel lines={three}>
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    scrollTo(container, 795);
+    rerender(
+      <LogsPanel lines={four}>
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+});
+
