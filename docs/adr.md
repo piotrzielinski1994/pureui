@@ -90,3 +90,20 @@ stays `files: ["dist"]`, so the crate never ships to npm.
 **Why:** One repo already owns the shared release workflow and the TS updater flow, so the Rust
 half of the same feature lives beside them. A tag pin gives reproducible app builds without a
 registry. The accepted cost is a Rust toolchain dependency for anyone touching `crates/`.
+
+## ADR-007: pureui owns the `Toaster`; `sonner` is a peer dependency
+
+**Context:** The apps shipped two toast systems: `purequery`/`purerequest` used `sonner` through
+identical app `Toaster` copies, `puredeck`/`pureplayer` a hand-rolled `ToastProvider`. Look,
+position, duration and the update-toast steps differed per app, and pureui kept two update toast
+sinks. pureui imported no toast library.
+
+**Decision:** pureui ships one `Toaster` (sonner, square, theme-token colours, pureui theme mode,
+safe-area offsets) and one update toast sink, `createSonnerUpdateToastSink`.
+`createHandleUpdateToastSink` is removed. `sonner` is a `peerDependency` and `external` in the lib
+build; apps keep a direct `sonner` dependency and import `toast` from it.
+
+**Why:** sonner keeps its toast state in a module singleton, so the app's `toast` and the pureui
+`Toaster` must resolve the same copy; bundling sonner into `dist` would split them and show no
+toasts. One owner gives one look in every app. The accepted cost is a new peer dependency and a
+breaking export removal in `0.22.0`.

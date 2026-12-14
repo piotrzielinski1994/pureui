@@ -137,9 +137,8 @@ export function useThemeOptional<
 }
 
 // Cycle the mode (light -> dark -> system -> light), persist via setMode, and -
-// if a `notify` emitter is injected - announce the new mode. The toast library
-// is NOT a pureui dependency; the host app passes its own emitter (e.g. sonner's
-// `toast`). Tolerates being called outside a ThemeProvider (returns a no-op) so
+// if a `notify` emitter is injected - announce the new mode. The host app
+// passes its own emitter (e.g. sonner's `toast`). Tolerates being called outside a ThemeProvider (returns a no-op) so
 // command-palette / layout tests don't have to mount the theme stack.
 export function useThemeToggle(notify?: (message: string) => void): () => void {
   const theme = useThemeOptional();

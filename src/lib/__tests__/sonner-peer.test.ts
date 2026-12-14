@@ -24,3 +24,17 @@ describe("sonner packaging (F1 AC-005)", () => {
   });
 });
 
+describe("toast docs (F1 AC-008)", () => {
+  // behavior: TC-012
+  it("should name the shared Toaster and the sonner peer dependency if the docs are read", () => {
+    const claude = read("CLAUDE.md");
+    const themeContext = read("src/components/theme/theme-context.tsx")
+      .replace(/\s*\/\/\s*/g, " ")
+      .replace(/\s+/g, " ");
+
+    expect(claude).not.toMatch(/imports no toast library/);
+    expect(claude).toMatch(/\bToaster\b/);
+    expect(claude).toMatch(/sonner[^\n]*peer|peer[^\n]*sonner/i);
+    expect(themeContext).not.toMatch(/is NOT a pureui dependency/i);
+  });
+});

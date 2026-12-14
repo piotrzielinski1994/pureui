@@ -36,7 +36,8 @@ routes, no Tauri, no runtime. The one exception is `crates/`, which holds the sh
 
 ## Shared app logic (TS)
 
-- The delta-update controller (`createDeltaUpdateController` in [src/lib/updater/delta-controller.ts](src/lib/updater/delta-controller.ts)) logs through an injected `log(level, message)`: messages carry NO area prefix and use `key=value` (each app's adapter adds `[update] ` or `update: `). The toast sinks ([update-toast-sinks.ts](src/lib/updater/update-toast-sinks.ts)) take the app's sonner `toast` or ToastProvider `show` as a duck-typed parameter and never log - pureui imports no toast library.
+- The delta-update controller (`createDeltaUpdateController` in [src/lib/updater/delta-controller.ts](src/lib/updater/delta-controller.ts)) logs through an injected `log(level, message)`: messages carry NO area prefix and use `key=value` (each app's adapter adds `[update] ` or `update: `). The update toast sink ([update-toast-sinks.ts](src/lib/updater/update-toast-sinks.ts)) takes the app's sonner `toast` as a duck-typed parameter and never logs.
+- pureui owns the shared `Toaster` ([toaster.tsx](src/components/toaster/toaster.tsx)); `sonner` is a peer dependency and `external` in the lib build, so the app and pureui share one sonner copy (sonner keeps its toast state in a module singleton). Apps import `toast` from their own `sonner` dependency (ADR-007).
 - Log-line parsing + search live in [src/lib/logging/](src/lib/logging/). `filterLogLines(lines, query, { kvFields })`: only `level`, `message` and the listed kv keys are search fields; any other `key:value` token is a bare substring on the raw line. Each app passes the kv keys its own backend emits.
 
 ## Features

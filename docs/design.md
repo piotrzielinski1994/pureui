@@ -11,6 +11,7 @@ building or changing any component. Tokens live in
 
 - **Reach for a shadcn/ui (Radix) primitive first, always.** Before hand-rolling any UI element (button, dialog, select, tabs, tooltip, switch, popover, ...), start from a shadcn primitive (`npx shadcn add <name>`, configured via [components.json](../components.json)). Don't reinvent a primitive shadcn already ships. Strip its `rounded-*` per the Corners rule.
 - **Every component is composed** - compound parts + `asChild`/`Slot`, Radix-style. Non-negotiable; see [composed-components.md](composed-components.md).
+- **Toasts: mount the pureui `Toaster` once at the app root** and fire toasts with `toast` from the app's own `sonner` dependency; no app toast provider or app `Toaster` copy. It sits bottom-right, square, token-coloured, and follows the pureui theme mode.
 - Hand-roll only when no shadcn primitive fits (e.g. a square Switch, because shadcn's is a rounded pill) - and document why here.
 
 ## Corners
