@@ -136,6 +136,15 @@ export {
   fallbackAppVersion,
 } from "@/lib/updater/app-version";
 export type {
+  DeltaUpdateDeps,
+  DeltaUpdateLog,
+  UpdateProgress,
+} from "@/lib/updater/delta-controller";
+export {
+  createDeltaUpdateController,
+  percentOf,
+} from "@/lib/updater/delta-controller";
+export type {
   UpdateToastHandle,
   UpdateToastSink,
 } from "@/lib/updater/show-update-toast";
@@ -150,6 +159,17 @@ export {
   createNoopUpdateController,
   createUpdateController,
 } from "@/lib/updater/update-controller";
+export type {
+  ShowUpdateToast,
+  SonnerToastLike,
+  SonnerToastOptions,
+  UpdateToastActionHandle,
+} from "@/lib/updater/update-toast-sinks";
+export {
+  createHandleUpdateToastSink,
+  createSonnerUpdateToastSink,
+  UPDATE_TOAST_ID,
+} from "@/lib/updater/update-toast-sinks";
 export type { UpdaterContextValue } from "@/lib/updater/updater-context";
 export { UpdaterProvider, useUpdater } from "@/lib/updater/updater-context";
 export type { Result } from "@/lib/util/result";
