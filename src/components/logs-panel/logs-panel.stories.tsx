@@ -20,11 +20,7 @@ function Workshop({ size }: { size: "default" | "touch" }) {
   const [lines, setLines] = useState(SAMPLE);
   return (
     <section className="flex h-80 w-[36rem] flex-col border bg-muted/30 font-mono text-xs">
-      <LogsPanel
-        lines={lines}
-        kvFields={["path"]}
-        onClear={() => setLines([])}
-      >
+      <LogsPanel lines={lines} kvFields={["path"]} onClear={() => setLines([])}>
         <div className="flex shrink-0 items-center gap-2 border-b px-2 py-1">
           <LogsPanelSearch size={size} placeholder="level:error path:/x ..." />
           <div className="ml-auto" />
