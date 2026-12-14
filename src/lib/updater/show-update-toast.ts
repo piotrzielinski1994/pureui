@@ -1,12 +1,10 @@
 import type { UpdateInfo } from "@/lib/updater/update-controller";
 
-// The TOAST seam. pureui owns the update FLOW and the common label text but
-// imports NO toast library - the presentation is injected as an
-// `UpdateToastSink` port. `present` shows the "Update available" toast and
-// returns a semantic handle; pureui drives that handle through the
-// download/install/relaunch lifecycle. A semantic handle (not a message-only
-// sink) lets each app render or no-op the `installing`/`failed` steps to match
-// its own toast semantics (sonner renders them; pureplayer omits them).
+// The TOAST seam. pureui owns the update FLOW and the common label text; the
+// presentation is injected as an `UpdateToastSink` port, implemented once by
+// `createSonnerUpdateToastSink` with the app's sonner `toast`. `present` shows
+// the "Update available" toast and returns a semantic handle; pureui drives that
+// handle through the download/install/relaunch lifecycle.
 export type UpdateToastHandle = {
   progress: (message: string) => void;
   installing: () => void;

@@ -99,4 +99,50 @@ describe("update toast sink (F1 AC-006, AC-007)", () => {
     expect(pureui).not.toHaveProperty("createHandleUpdateToastSink");
   });
 
+  // side-effect-contract: TC-009 - every step after Update now updates the one persistent toast and drops the action.
+  it("should drop the Update now action and keep one persistent toast id if the download reports progress", async () => {
+    const toast = sonnerFake();
+    const downloadAndInstall = vi.fn(
+      async (onProgress: (pct: number) => void) => {
+        onProgress(0);
+        onProgress(42);
+      },
+    );
+    showUpdateToast(
+      createSonnerUpdateToastSink(toast),
+      makeUpdate({ version: "0.3.0", downloadAndInstall }),
+    );
+
+    const [message, options] = toast.mock.calls[0];
+    expect(message).toBe("Update available: 0.3.0");
+    expect(options).toMatchObject({
+      id: UPDATE_TOAST_ID,
+      duration: Infinity,
+      closeButton: true,
+      action: { label: "Update now" },
+    });
+    const click = options.action?.onClick as unknown as (event: {
+      preventDefault: () => void;
+    }) => void;
+    click({ preventDefault: () => {} });
+    await flush();
+
+    const steps = toast.mock.calls.slice(1);
+    const progress = steps.filter(([label]) =>
+      label.startsWith("Downloading…"),
+    );
+    expect(progress.map(([label]) => label)).toEqual(
+      expect.arrayContaining(["Downloading… 0%", "Downloading… 42%"]),
+    );
+    for (const [, stepOptions] of progress) {
+      expect(stepOptions.id).toBe(UPDATE_TOAST_ID);
+      expect(stepOptions.duration).toBe(Infinity);
+      expect("action" in stepOptions).toBe(true);
+      expect(stepOptions.action).toBeUndefined();
+    }
+    const [lastLabel, lastOptions] = steps[steps.length - 1];
+    expect(lastLabel).toBe("Installing…");
+    expect(lastOptions.id).toBe(UPDATE_TOAST_ID);
+    expect(lastOptions.action).toBeUndefined();
+  });
 });
