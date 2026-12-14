@@ -259,6 +259,25 @@ describe("LogsPanelSearch highlight (F2 AC-004)", () => {
   });
 });
 
+describe("LogsPanelList empty states (F2 AC-005)", () => {
+  // behavior: TC-008
+  it("should show the no-logs message and no Clear button if there are no lines", () => {
+    render(
+      <LogsPanel lines={[]} onClear={() => {}}>
+        <LogsPanelList />
+        <LogsPanelClear />
+      </LogsPanel>,
+    );
+
+    expect(
+      screen.getByText("No application logs yet this session."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Clear logs" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("LogsPanel query state (F2 AC-006)", () => {
   // behavior: TC-009
   it("should keep the query and the filter if search and list remount under the same root", async () => {
@@ -347,6 +366,33 @@ describe("LogsPanelList auto-scroll (F2 AC-007)", () => {
     );
 
     expect(scrollIntoView).toHaveBeenCalled();
+  });
+});
+
+describe("LogsPanelClear (F2 AC-008)", () => {
+  // side-effect-contract: TC-012 - the injected onClear runs once per click.
+  it("should call onClear once per click if there are lines", async () => {
+    const user = userEvent.setup();
+    const onClear = vi.fn();
+    const { rerender } = render(
+      <LogsPanel lines={lines("a", "b")} onClear={onClear}>
+        <LogsPanelClear />
+      </LogsPanel>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Clear logs" }));
+
+    expect(onClear).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <LogsPanel lines={lines("a", "b")}>
+        <LogsPanelClear />
+      </LogsPanel>,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Clear logs" }),
+    ).not.toBeInTheDocument();
   });
 });
 

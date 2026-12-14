@@ -39,6 +39,7 @@ export {
 export { Input } from "@/components/input/input";
 export {
   LogsPanel,
+  LogsPanelClear,
   LogsPanelList,
   LogsPanelSearch,
 } from "@/components/logs-panel/logs-panel";

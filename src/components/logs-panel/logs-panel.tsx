@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import {
   type ComponentProps,
   createContext,
@@ -72,6 +73,7 @@ type LogsPanelContextValue = {
   filtered: LogLine[];
   query: string;
   setQuery: (query: string) => void;
+  onClear?: () => void;
 };
 
 const LogsPanelContext = createContext<LogsPanelContextValue | null>(null);
@@ -87,10 +89,11 @@ function useLogsPanel(): LogsPanelContextValue {
 type LogsPanelProps = {
   lines: LogLine[];
   kvFields?: readonly string[];
+  onClear?: () => void;
   children: ReactNode;
 };
 
-function LogsPanel({ lines, kvFields, children }: LogsPanelProps) {
+function LogsPanel({ lines, kvFields, onClear, children }: LogsPanelProps) {
   const [query, setQuery] = useState("");
   const value = useMemo(
     () => ({
@@ -98,8 +101,9 @@ function LogsPanel({ lines, kvFields, children }: LogsPanelProps) {
       filtered: filterLogLines(lines, query, { kvFields }),
       query,
       setQuery,
+      onClear,
     }),
-    [lines, query, kvFields],
+    [lines, query, kvFields, onClear],
   );
   return (
     <LogsPanelContext.Provider value={value}>
@@ -198,4 +202,26 @@ function LogsPanelList({
   );
 }
 
-export { LogsPanel, LogsPanelList, LogsPanelSearch };
+function LogsPanelClear({ className, ...props }: ComponentProps<"button">) {
+  const { lines, onClear } = useLogsPanel();
+  if (lines.length === 0 || !onClear) {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      aria-label="Clear logs"
+      title="Clear"
+      onClick={onClear}
+      className={cn(
+        "shrink-0 p-1 text-muted-foreground hover:text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <Trash2 className="size-3.5" />
+    </button>
+  );
+}
+
+export { LogsPanel, LogsPanelClear, LogsPanelList, LogsPanelSearch };
