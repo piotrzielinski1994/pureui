@@ -37,6 +37,10 @@ export {
   DialogTrigger,
 } from "@/components/dialog/dialog";
 export { Input } from "@/components/input/input";
+export {
+  LogsPanel,
+  LogsPanelList,
+} from "@/components/logs-panel/logs-panel";
 export type { PaneContextValue } from "@/components/panes/panes";
 export {
   Pane,
