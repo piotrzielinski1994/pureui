@@ -1,3 +1,4 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import { Trash2 } from "lucide-react";
 import {
   type ComponentProps,
@@ -37,8 +38,31 @@ const SEARCH_SEGMENT_CLASS: Record<HighlightSegment["kind"], string> = {
   plain: "text-muted-foreground",
 };
 
-const SEARCH_BOX =
-  "h-5 w-full px-2 text-xs leading-5 whitespace-pre overflow-hidden";
+const logsSearchBoxVariants = cva(
+  "w-full px-2 text-xs whitespace-pre overflow-hidden",
+  {
+    variants: {
+      size: {
+        default: "h-5 leading-5",
+        touch: "min-h-11",
+      },
+    },
+    defaultVariants: { size: "default" },
+  },
+);
+
+const logsClearVariants = cva(
+  "shrink-0 text-muted-foreground hover:text-foreground",
+  {
+    variants: {
+      size: {
+        default: "p-1",
+        touch: "min-h-11 min-w-11",
+      },
+    },
+    defaultVariants: { size: "default" },
+  },
+);
 
 function LogLineRow({ line }: { line: LogLine }) {
   return (
@@ -114,16 +138,19 @@ function LogsPanel({ lines, kvFields, onClear, children }: LogsPanelProps) {
 
 function LogsPanelSearch({
   className,
+  size,
   placeholder = "level:error ...",
   ...props
-}: ComponentProps<"input">) {
+}: Omit<ComponentProps<"input">, "size"> &
+  VariantProps<typeof logsSearchBoxVariants>) {
   const { query, setQuery } = useLogsPanel();
+  const boxClass = logsSearchBoxVariants({ size });
   return (
     <div className={cn("relative w-52 bg-background", className)}>
       <div
         aria-hidden="true"
         className={cn(
-          SEARCH_BOX,
+          boxClass,
           "pointer-events-none absolute inset-0 flex items-center border border-transparent",
         )}
       >
@@ -145,7 +172,7 @@ function LogsPanelSearch({
         autoCapitalize="off"
         spellCheck={false}
         className={cn(
-          SEARCH_BOX,
+          boxClass,
           "relative border bg-transparent text-transparent caret-foreground placeholder:text-muted-foreground focus:outline-none",
         )}
         {...props}
@@ -202,7 +229,11 @@ function LogsPanelList({
   );
 }
 
-function LogsPanelClear({ className, ...props }: ComponentProps<"button">) {
+function LogsPanelClear({
+  className,
+  size,
+  ...props
+}: ComponentProps<"button"> & VariantProps<typeof logsClearVariants>) {
   const { lines, onClear } = useLogsPanel();
   if (lines.length === 0 || !onClear) {
     return null;
@@ -213,10 +244,7 @@ function LogsPanelClear({ className, ...props }: ComponentProps<"button">) {
       aria-label="Clear logs"
       title="Clear"
       onClick={onClear}
-      className={cn(
-        "shrink-0 p-1 text-muted-foreground hover:text-foreground",
-        className,
-      )}
+      className={cn(logsClearVariants({ size }), className)}
       {...props}
     >
       <Trash2 className="size-3.5" />

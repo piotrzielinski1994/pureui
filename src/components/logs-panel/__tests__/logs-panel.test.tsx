@@ -396,3 +396,32 @@ describe("LogsPanelClear (F2 AC-008)", () => {
   });
 });
 
+describe("LogsPanel sizes (F2 AC-009)", () => {
+  // behavior: TC-013
+  it("should give a 44 px touch target and let the caller className win if size is touch", () => {
+    const { container } = render(
+      <LogsPanel lines={lines("a")} onClear={() => {}}>
+        <LogsPanelSearch size="touch" className="w-full" />
+        <LogsPanelClear size="touch" />
+      </LogsPanel>,
+    );
+
+    expect(screen.getByRole("button", { name: "Clear logs" })).toHaveClass(
+      "min-h-11",
+      "min-w-11",
+    );
+    const searchChain: HTMLElement[] = [];
+    let element: HTMLElement | null = screen.getByRole("searchbox", {
+      name: "Search logs",
+    });
+    while (element && element !== container) {
+      searchChain.push(element);
+      element = element.parentElement;
+    }
+    const classes = searchChain.map((node) => [...node.classList]);
+    expect(classes.some((list) => list.includes("min-h-11"))).toBe(true);
+    expect(classes.some((list) => list.includes("w-full"))).toBe(true);
+    expect(classes.some((list) => list.includes("w-52"))).toBe(false);
+  });
+});
+
