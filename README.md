@@ -53,8 +53,8 @@ Published to the public npm registry as `@pziel/pureui` (see [docs/adr.md](docs/
    <Button asChild><a href="/x">Go</a></Button>;
    ```
 
-`react` and `react-dom` are peer dependencies - the app provides them; React is never
-bundled into the library.
+`react`, `react-dom`, `sonner` and `@codemirror/{state,view,search}` are peer dependencies -
+the app provides them, so the app and the library share one copy; none is bundled into the library.
 
 ## Consuming the shared tooling config
 
