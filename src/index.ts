@@ -151,6 +151,11 @@ export type {
   TwoSectionColors,
 } from "@/lib/theme/overrides";
 export { applyDefaults, diffOverrides } from "@/lib/theme/overrides";
+export type {
+  AppTokenName,
+  EditorTokenName,
+} from "@/lib/theme/theme-defaults";
+export { APP_TOKENS, EDITOR_TOKENS } from "@/lib/theme/theme-defaults";
 export { themeToggleMessage } from "@/lib/theme/toggle-message";
 export type { AppVersionDeps } from "@/lib/updater/app-version";
 export {
