@@ -108,3 +108,71 @@ describe("LogsPanel root (F2 AC-001)", () => {
   });
 });
 
+describe("LogsPanelList rows (F2 AC-002)", () => {
+  // behavior: TC-003
+  it("should colour the level badge, timestamp, message and key=value tokens if lines are parsed", () => {
+    render(
+      <LogsPanel
+        lines={lines(
+          "[2026-12-14][ERROR] playback: failed path=/a",
+          "[2026-12-14][WARN] slow",
+          "[2026-12-14][INFO] ready",
+          "[2026-12-14][DEBUG] tick",
+        )}
+      >
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    const [errorRow, warnRow, infoRow, debugRow] = rows();
+    const errorBadge = within(errorRow).getByText(/^error$/i);
+    expect(errorBadge).toHaveClass(
+      "uppercase",
+      "text-red-600",
+      "dark:text-red-400",
+    );
+    expect(within(warnRow).getByText(/^warn$/i)).toHaveClass(
+      "uppercase",
+      "text-amber-600",
+      "dark:text-amber-400",
+    );
+    expect(within(infoRow).getByText(/^info$/i)).toHaveClass(
+      "uppercase",
+      "text-blue-600",
+      "dark:text-blue-400",
+    );
+    expect(within(debugRow).getByText(/^debug$/i)).toHaveClass(
+      "uppercase",
+      "text-muted-foreground",
+    );
+    expect(within(errorRow).getByText("2026-12-14")).toHaveClass(
+      "text-muted-foreground",
+    );
+    const message = within(errorRow).getByText(/playback: failed/);
+    expect(message.closest(".text-muted-foreground")).not.toBeNull();
+    expect(errorRow.contains(message.closest(".text-muted-foreground"))).toBe(
+      true,
+    );
+    expect(within(errorRow).getByText("path=")).toHaveClass(
+      "text-orange-600",
+      "dark:text-orange-400",
+    );
+    expect(within(errorRow).getByText("/a")).toHaveClass("text-foreground");
+  });
+
+  // behavior: TC-004
+  it("should show the raw text after an info badge and no timestamp if a line is unparseable", () => {
+    render(
+      <LogsPanel lines={lines("plain text")}>
+        <LogsPanelList />
+      </LogsPanel>,
+    );
+
+    const [row] = rows();
+    expect(within(row).getByText(/^info$/i)).toHaveClass("uppercase");
+    expect((row.textContent ?? "").replace(/\s+/g, " ").trim()).toMatch(
+      /^info ?plain text$/i,
+    );
+  });
+});
+
