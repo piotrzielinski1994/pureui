@@ -190,3 +190,25 @@ describe("Toaster theme (F1 AC-003)", () => {
   });
 });
 
+describe("Toaster offsets (F1 AC-004)", () => {
+  // behavior: TC-006
+  it("should add the safe-area inset to the sonner default offsets if rendered with no props", async () => {
+    render(<Toaster />);
+
+    await showToast("Offset");
+
+    const style = toasterElement().style;
+    expect(normalize(style.getPropertyValue("--offset-bottom"))).toBe(
+      "calc(24px + env(safe-area-inset-bottom))",
+    );
+    expect(normalize(style.getPropertyValue("--offset-right"))).toBe(
+      "calc(24px + env(safe-area-inset-right))",
+    );
+    expect(normalize(style.getPropertyValue("--mobile-offset-bottom"))).toBe(
+      "calc(16px + env(safe-area-inset-bottom))",
+    );
+    expect(normalize(style.getPropertyValue("--mobile-offset-right"))).toBe(
+      "calc(16px + env(safe-area-inset-right))",
+    );
+  });
+});
