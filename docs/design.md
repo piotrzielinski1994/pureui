@@ -62,6 +62,7 @@ building or changing any component. Tokens live in
 - Tabs are flat, square, separated by 1px borders; the active tab reads via `bg-background` + full foreground, inactive via muted foreground.
 - **A tab strip owns its own horizontal scroller** - tabs scroll INSIDE the bar (`min-w-0 overflow-x-auto`, each tab `shrink-0`), never stretch the pane. The active underline is drawn as an inset shadow, not a bottom-border overhang (a vertical scroller would clip an overhang).
 - **Toggles are square switches, theme-token colored, no rounded pill.** `role="switch"` + `aria-checked`, a `bg-primary` (on) / `bg-input/40` (off) track with a `bg-background` knob that shifts via `translate-x`. shadcn's switch is a rounded pill - hand-roll the square one.
+- **The theme mode choice is the pureui `ThemeModePicker`** (Light / Dark / System, `aria-pressed` buttons with 1px left dividers); no app-local mode buttons.
 - **Every `Select` sets `position="popper"` on its `SelectContent`.** The Radix default (`item-aligned`) mispositions inside a scrollable/flex panel and can render with no visible options. (jsdom can't open a Radix Select, so this is a standing rule, not unit-testable.)
 
 ## Logs

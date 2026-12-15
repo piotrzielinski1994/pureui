@@ -110,6 +110,14 @@ export {
   useThemeOptional,
   useThemeToggle,
 } from "@/components/theme/theme-context";
+export type {
+  ThemeModePickerItemProps,
+  ThemeModePickerProps,
+} from "@/components/theme/theme-mode-picker";
+export {
+  ThemeModePicker,
+  ThemeModePickerItem,
+} from "@/components/theme/theme-mode-picker";
 export { Toaster } from "@/components/toaster/toaster";
 export {
   TokenSuggestion,
