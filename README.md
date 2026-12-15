@@ -117,6 +117,35 @@ jobs:
     secrets: inherit
 ```
 
+## Consuming the publish workflows
+
+[.github/workflows/tauri-publish-cask.yml](.github/workflows/tauri-publish-cask.yml) writes the
+Homebrew cask for the release's universal `.dmg` into `piotrzielinski1994/homebrew-tap` (needs the
+`TAP_DEPLOY_KEY` secret). [.github/workflows/tauri-publish-winget.yml](.github/workflows/tauri-publish-winget.yml)
+submits the `_x64-setup.exe` manifest to `winget-pkgs` (needs the `WINGET_TOKEN` secret). An app
+calls each from a workflow on `release: published` + `workflow_dispatch` (`tag` input):
+
+```yaml
+jobs:
+  publish-cask:
+    uses: piotrzielinski1994/pureui/.github/workflows/tauri-publish-cask.yml@main
+    with:
+      tag: ${{ github.event.release.tag_name || inputs.tag }}
+      app: purequery
+      description: Minimal, keyboard-driven desktop database client
+    secrets: inherit
+```
+
+```yaml
+jobs:
+  publish-winget:
+    uses: piotrzielinski1994/pureui/.github/workflows/tauri-publish-winget.yml@main
+    with:
+      tag: ${{ github.event.release.tag_name || inputs.tag }}
+      identifier: pzielinski.purequery
+    secrets: inherit
+```
+
 ## Consuming the delta-updater crate
 
 `crates/pure-delta-update` is the Rust half of the in-app delta updater (bsdiff patch of the
@@ -182,7 +211,7 @@ Run its tests with `cargo test` inside `crates/pure-logging`.
 src/          components, hooks and pure logic (the npm package)
 config/       shared biome / tsconfig / vite / vitest presets
 crates/       shared Rust crates for the apps' src-tauri (not published to npm)
-.github/      reusable Tauri release workflow
+.github/      reusable Tauri release + publish workflows
 docs/         design contract, ADRs, learnings, feature specs
 ```
 

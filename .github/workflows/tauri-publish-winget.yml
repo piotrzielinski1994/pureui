@@ -1,0 +1,28 @@
+name: Tauri publish winget
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to publish the winget manifest for (e.g. v0.1.0)'
+        required: true
+        type: string
+      identifier:
+        description: 'winget package identifier (e.g. pzielinski.purequery)'
+        required: true
+        type: string
+    secrets:
+      WINGET_TOKEN:
+        required: true
+
+jobs:
+  publish-winget:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit manifest to winget-pkgs
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: ${{ inputs.identifier }}
+          installers-regex: '_x64-setup\.exe$'
+          release-tag: ${{ inputs.tag }}
+          token: ${{ secrets.WINGET_TOKEN }}
