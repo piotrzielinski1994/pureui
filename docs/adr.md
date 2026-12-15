@@ -162,3 +162,17 @@ change lands in one crate. A checkout of this repo + `cargo run` was rejected: i
 ties each run to `@main` code, not a tag. A free-form args input was rejected: one boolean flag is
 typed and self-documenting. The accepted cost is about one minute of `cargo install` per release with
 a base, and a `PATCHGEN_TAG` bump for every crate fix.
+
+## ADR-011: Publish to npm from GitHub Actions with trusted publishing
+
+**Context:** `npm publish` ran on the maintainer's Windows machine with a token in `.npmrc`. The
+token expired (`401 Unauthorized` on `npm whoami`), and the agent shell cannot publish (`EOTP`),
+so every release needed a manual login.
+
+**Decision:** [npm-publish.yml](../.github/workflows/npm-publish.yml) runs on a push to `main` that
+changes `package.json` (and on `workflow_dispatch`), skips when the version is already on npm, else
+runs `npm ci`, `npm test` and `npm publish` authenticated by GitHub OIDC (`id-token: write`).
+The package's trusted publisher on npmjs.com names this repo and `npm-publish.yml`.
+
+**Why:** No long-lived token to expire or leak, and npm adds provenance on its own. A tag trigger was
+rejected: npm releases here never had git tags, a version bump in `package.json` is the release.
