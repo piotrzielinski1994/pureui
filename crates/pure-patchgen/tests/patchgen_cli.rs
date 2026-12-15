@@ -23,12 +23,25 @@ fn release_layout() -> Vec<(Vec<&'static str>, String, String)> {
     let tarball = "app_universal.app.tar.gz".to_string();
     vec![
         (vec!["windows-x86_64-nsis"], nsis_old, nsis_new),
-        (vec!["windows-x86_64", "windows-x86_64-msi"], msi_old, msi_new),
-        (vec!["linux-x86_64", "linux-x86_64-appimage"], appimage_old, appimage_new),
+        (
+            vec!["windows-x86_64", "windows-x86_64-msi"],
+            msi_old,
+            msi_new,
+        ),
+        (
+            vec!["linux-x86_64", "linux-x86_64-appimage"],
+            appimage_old,
+            appimage_new,
+        ),
         (vec!["linux-x86_64-deb"], deb_old, deb_new),
         (vec!["linux-x86_64-rpm"], rpm_old, rpm_new),
         (
-            vec!["darwin-aarch64", "darwin-x86_64", "darwin-aarch64-app", "darwin-x86_64-app"],
+            vec![
+                "darwin-aarch64",
+                "darwin-x86_64",
+                "darwin-aarch64-app",
+                "darwin-x86_64-app",
+            ],
             tarball.clone(),
             tarball,
         ),
@@ -37,7 +50,9 @@ fn release_layout() -> Vec<(Vec<&'static str>, String, String)> {
 
 fn fake_artifact(seed: &str, version: &str) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(8192);
-    let mut state: u32 = seed.bytes().fold(2166136261, |h, b| (h ^ b as u32).wrapping_mul(16777619));
+    let mut state: u32 = seed
+        .bytes()
+        .fold(2166136261, |h, b| (h ^ b as u32).wrapping_mul(16777619));
     for _ in 0..8192 {
         state ^= state << 13;
         state ^= state >> 17;
@@ -55,9 +70,7 @@ fn write_release(dir: &Path, version: &str, entries: &[(Vec<&str>, String)]) {
     std::fs::create_dir_all(dir).unwrap();
     let mut platforms = serde_json::Map::new();
     for (keys, name) in entries {
-        let url = format!(
-            "https://github.com/owner/app/releases/download/v{version}/{name}"
-        );
+        let url = format!("https://github.com/owner/app/releases/download/v{version}/{name}");
         for key in keys {
             platforms.insert(
                 key.to_string(),
@@ -67,7 +80,11 @@ fn write_release(dir: &Path, version: &str, entries: &[(Vec<&str>, String)]) {
         std::fs::write(dir.join(name), fake_artifact(keys[0], version)).unwrap();
     }
     let latest = json!({ "version": version, "notes": "", "pub_date": "2026-12-01T00:00:00Z", "platforms": platforms });
-    std::fs::write(dir.join("latest.json"), serde_json::to_vec_pretty(&latest).unwrap()).unwrap();
+    std::fs::write(
+        dir.join("latest.json"),
+        serde_json::to_vec_pretty(&latest).unwrap(),
+    )
+    .unwrap();
 }
 
 fn run_patchgen(old: &Path, new: &Path, out: &Path, extra: &[&str]) -> Output {
@@ -89,7 +106,10 @@ fn read_manifest(out: &Path) -> Value {
 }
 
 fn entries(manifest: &Value) -> Vec<Value> {
-    manifest["patches"].as_array().expect("patches should be an array").clone()
+    manifest["patches"]
+        .as_array()
+        .expect("patches should be an array")
+        .clone()
 }
 
 fn platforms_of(entry: &Value) -> BTreeSet<String> {
@@ -102,7 +122,10 @@ fn platforms_of(entry: &Value) -> BTreeSet<String> {
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 fn files_in(dir: &Path) -> BTreeSet<String> {
@@ -128,13 +151,27 @@ fn releases(old_entries: &[(Vec<&str>, String)], new_entries: &[(Vec<&str>, Stri
     let out = root.path().join("deltas");
     write_release(&old, OLD_VERSION, old_entries);
     write_release(&new, NEW_VERSION, new_entries);
-    Releases { _root: root, old, new, out }
+    Releases {
+        _root: root,
+        old,
+        new,
+        out,
+    }
 }
 
-fn full_layout() -> (Vec<(Vec<&'static str>, String)>, Vec<(Vec<&'static str>, String)>) {
+fn full_layout() -> (
+    Vec<(Vec<&'static str>, String)>,
+    Vec<(Vec<&'static str>, String)>,
+) {
     let layout = release_layout();
-    let old = layout.iter().map(|(keys, old, _)| (keys.clone(), old.clone())).collect();
-    let new = layout.iter().map(|(keys, _, new)| (keys.clone(), new.clone())).collect();
+    let old = layout
+        .iter()
+        .map(|(keys, old, _)| (keys.clone(), old.clone()))
+        .collect();
+    let new = layout
+        .iter()
+        .map(|(keys, _, new)| (keys.clone(), new.clone()))
+        .collect();
     (old, new)
 }
 
@@ -150,7 +187,11 @@ fn should_write_six_patches_and_a_deltas_json_if_both_releases_list_all_six_arti
     let manifest = read_manifest(&r.out);
     assert_eq!(manifest["version"], NEW_VERSION);
     let patches = entries(&manifest);
-    assert_eq!(patches.len(), 6, "one entry per distinct artifact, got {patches:?}");
+    assert_eq!(
+        patches.len(),
+        6,
+        "one entry per distinct artifact, got {patches:?}"
+    );
     let artifacts: BTreeSet<String> = patches
         .iter()
         .map(|entry| entry["artifact"].as_str().unwrap().to_string())
@@ -164,17 +205,24 @@ fn should_write_six_patches_and_a_deltas_json_if_both_releases_list_all_six_arti
             assert!(entry[field].is_string(), "entry lacks {field}: {entry}");
         }
         let patch = entry["patch"].as_str().unwrap();
-        assert!(r.out.join(patch).is_file(), "patch file {patch} should be written");
+        assert!(
+            r.out.join(patch).is_file(),
+            "patch file {patch} should be written"
+        );
     }
     let tarball = patches
         .iter()
         .find(|entry| entry["artifact"] == "app_universal.app.tar.gz")
         .expect("the versionless macOS tarball gets an entry");
-    let darwin: BTreeSet<String> =
-        ["darwin-aarch64", "darwin-x86_64", "darwin-aarch64-app", "darwin-x86_64-app"]
-            .iter()
-            .map(|key| key.to_string())
-            .collect();
+    let darwin: BTreeSet<String> = [
+        "darwin-aarch64",
+        "darwin-x86_64",
+        "darwin-aarch64-app",
+        "darwin-x86_64-app",
+    ]
+    .iter()
+    .map(|key| key.to_string())
+    .collect();
     assert_eq!(platforms_of(tarball), darwin);
     let msi = patches
         .iter()
@@ -220,9 +268,17 @@ fn should_rebuild_each_new_artifact_with_matching_hashes_if_its_patch_is_applied
             .expect("patch should apply to its base");
         let new_bytes = std::fs::read(r.new.join(artifact)).unwrap();
 
-        assert_eq!(sha256_hex(&rebuilt), entry["artifact_sha256"].as_str().unwrap(), "{artifact}");
+        assert_eq!(
+            sha256_hex(&rebuilt),
+            entry["artifact_sha256"].as_str().unwrap(),
+            "{artifact}"
+        );
         assert_eq!(sha256_hex(&rebuilt), sha256_hex(&new_bytes), "{artifact}");
-        assert_eq!(sha256_hex(&patch), entry["sha256"].as_str().unwrap(), "{artifact}");
+        assert_eq!(
+            sha256_hex(&patch),
+            entry["sha256"].as_str().unwrap(),
+            "{artifact}"
+        );
     }
 }
 
@@ -241,7 +297,9 @@ fn should_skip_the_rpm_and_write_the_other_entries_if_the_old_release_has_no_rpm
     assert!(output.status.success(), "patchgen failed: {output:?}");
     let patches = entries(&read_manifest(&r.out));
     assert_eq!(patches.len(), 5, "got {patches:?}");
-    assert!(patches.iter().all(|entry| !platforms_of(entry).contains("linux-x86_64-rpm")));
+    assert!(patches
+        .iter()
+        .all(|entry| !platforms_of(entry).contains("linux-x86_64-rpm")));
     assert!(patches
         .iter()
         .all(|entry| entry["artifact"] != format!("app-{NEW_VERSION}-1.x86_64.rpm")));
@@ -256,9 +314,16 @@ fn should_exit_0_and_write_nothing_if_the_old_release_has_no_latest_json() {
 
     let output = run_patchgen(&r.old, &r.new, &r.out, &[]);
 
-    assert!(output.status.success(), "patchgen should exit 0: {output:?}");
+    assert!(
+        output.status.success(),
+        "patchgen should exit 0: {output:?}"
+    );
     assert!(!r.out.join("deltas.json").exists());
-    assert!(files_in(&r.out).is_empty(), "no patch expected, got {:?}", files_in(&r.out));
+    assert!(
+        files_in(&r.out).is_empty(),
+        "no patch expected, got {:?}",
+        files_in(&r.out)
+    );
 }
 
 #[derive(serde::Deserialize)]
@@ -287,7 +352,8 @@ fn should_serve_the_legacy_schema_for_the_default_installer_of_each_os_if_run_wi
 
     assert!(output.status.success(), "patchgen failed: {output:?}");
     let bytes = std::fs::read(r.out.join("deltas.json")).unwrap();
-    let legacy: LegacyManifest = serde_json::from_slice(&bytes).expect("old clients should parse deltas.json");
+    let legacy: LegacyManifest =
+        serde_json::from_slice(&bytes).expect("old clients should parse deltas.json");
     assert_eq!(legacy.version, NEW_VERSION);
     assert_eq!(legacy.patches.len(), 6);
     let expected = [
@@ -300,7 +366,9 @@ fn should_serve_the_legacy_schema_for_the_default_installer_of_each_os_if_run_wi
         let found: Vec<&LegacyPatch> = legacy
             .patches
             .iter()
-            .filter(|p| p.target == os && p.from_version == OLD_VERSION && p.to_version == NEW_VERSION)
+            .filter(|p| {
+                p.target == os && p.from_version == OLD_VERSION && p.to_version == NEW_VERSION
+            })
             .collect();
         assert_eq!(found.len(), 1, "one legacy entry for {os}");
         let shared = current
@@ -309,7 +377,11 @@ fn should_serve_the_legacy_schema_for_the_default_installer_of_each_os_if_run_wi
             .expect("shared entry for the default installer");
         assert_eq!(found[0].file, shared["patch"].as_str().unwrap(), "{os}");
         assert_eq!(found[0].sha256, shared["sha256"].as_str().unwrap(), "{os}");
-        assert_eq!(found[0].artifact_sha256, shared["artifact_sha256"].as_str().unwrap(), "{os}");
+        assert_eq!(
+            found[0].artifact_sha256,
+            shared["artifact_sha256"].as_str().unwrap(),
+            "{os}"
+        );
     }
 }
 
@@ -363,5 +435,8 @@ fn should_exit_non_zero_with_a_missing_out_message_if_out_is_not_given() {
 
     assert!(!output.status.success(), "patchgen should fail: {output:?}");
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("patchgen: missing --out <dir>"), "stderr: {stderr}");
+    assert!(
+        stderr.contains("patchgen: missing --out <dir>"),
+        "stderr: {stderr}"
+    );
 }
