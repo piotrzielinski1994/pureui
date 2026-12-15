@@ -22,6 +22,11 @@ on:
         required: false
         type: string
         default: ''
+      legacy-delta-keys:
+        description: 'Also write the legacy target/file delta keys read by pureplayer <= 0.3.4'
+        required: false
+        type: boolean
+        default: false
     secrets:
       TAURI_SIGNING_PRIVATE_KEY:
         required: true
@@ -103,9 +108,9 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
+      PATCHGEN_TAG: pure-patchgen-v0.1.0
+      LEGACY_KEYS: ${{ inputs.legacy-delta-keys && '--legacy-keys' || '' }}
     steps:
-      - uses: actions/checkout@v4
-
       - name: Pick base release
         id: base
         run: |
@@ -127,9 +132,13 @@ jobs:
         if: steps.base.outputs.tag != ''
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Install patchgen
+        if: steps.base.outputs.tag != ''
+        run: cargo install --git https://github.com/piotrzielinski1994/pureui --tag "$PATCHGEN_TAG" --locked pure-patchgen
+
       - name: Generate patches
         if: steps.base.outputs.tag != ''
-        run: cargo run --release --manifest-path src-tauri/patchgen/Cargo.toml -- --old old --new new --out deltas
+        run: pure-patchgen --old old --new new --out deltas $LEGACY_KEYS
 
       - name: Upload patches
         if: steps.base.outputs.tag != ''

@@ -102,8 +102,8 @@ is not shareable (shadcn has no `extends`); keep it copied per app.
 `pureui` also hosts the reusable Tauri release workflow
 ([.github/workflows/tauri-release.yml](.github/workflows/tauri-release.yml)): a 3-OS
 `tauri-action` build into a draft GitHub Release (tags with `-rc`/`-alpha`/`-beta` are
-pre-releases), then delta patches from the app's `src-tauri/patchgen`. An app calls it from
-its own `workflow_dispatch`:
+pre-releases), then delta patches from `crates/pure-patchgen` (installed from the tag pinned in
+`PATCHGEN_TAG`). An app calls it from its own `workflow_dispatch`:
 
 ```yaml
 jobs:
@@ -114,8 +114,11 @@ jobs:
       releaseName: ${{ inputs.releaseName }}
       use-mise: true                            # optional: Node from mise.toml, not .nvmrc
       prebuild-script: scripts/ci-prebuild.sh   # optional: called with runner.os
+      legacy-delta-keys: true                   # optional: also write the legacy target/file delta keys
     secrets: inherit
 ```
+
+Run the patch generator's tests with `cargo test` inside `crates/pure-patchgen`.
 
 ## Consuming the publish workflows
 
@@ -226,7 +229,7 @@ Run its tests with `cargo test` inside `crates/pure-logging`.
 ```
 src/          components, hooks and pure logic (the npm package)
 config/       shared biome / tsconfig / vite / vitest presets
-crates/       shared Rust crates for the apps' src-tauri (not published to npm)
+crates/       shared Rust crates for the apps' src-tauri and release workflow (not published to npm)
 .github/      reusable Tauri release + publish workflows
 docs/         design contract, ADRs, learnings, feature specs
 ```
