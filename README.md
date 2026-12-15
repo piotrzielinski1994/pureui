@@ -126,6 +126,14 @@ submits the `_x64-setup.exe` manifest to `winget-pkgs` (needs the `WINGET_TOKEN`
 calls each from a workflow on `release: published` + `workflow_dispatch` (`tag` input):
 
 ```yaml
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+
 jobs:
   publish-cask:
     uses: piotrzielinski1994/pureui/.github/workflows/tauri-publish-cask.yml@main
@@ -137,6 +145,14 @@ jobs:
 ```
 
 ```yaml
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+
 jobs:
   publish-winget:
     uses: piotrzielinski1994/pureui/.github/workflows/tauri-publish-winget.yml@main
