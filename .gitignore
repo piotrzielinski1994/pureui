@@ -5,6 +5,7 @@ storybook-static/
 *.tgz
 crates/pure-delta-update/target/
 crates/pure-logging/target/
+crates/pure-patchgen/target/
 
 # local npm auth (token via ${NPM_TOKEN} env, never commit)
 .npmrc

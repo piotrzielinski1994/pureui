@@ -8,7 +8,8 @@ A shared React component library consumed by the `pure*` apps (`purerequest`,
 `purequery`, `puredeck`, `pureplayer`) to keep one consistent design. It builds to `dist/` (ESM +
 `.d.ts`), ships design tokens, and is previewed in Storybook. It is NOT an app - no
 routes, no Tauri, no runtime. The one exception is `crates/`, which holds the shared Rust crates
-(`pure-delta-update`, `pure-logging`) the apps' `src-tauri` consume as git dependencies (ADR-006, ADR-009).
+(`pure-delta-update`, `pure-logging`) the apps' `src-tauri` consume as git dependencies (ADR-006, ADR-009),
+plus `pure-patchgen`, the delta patch CLI that `tauri-release.yml` installs and runs (ADR-010).
 
 ## Communication
 
@@ -34,7 +35,7 @@ routes, no Tauri, no runtime. The one exception is `crates/`, which holds the sh
 - `dts` `include`/`exclude` keeps `*.stories.*` and `*.test.*` out of the type bundle.
 - `theme.css` is copied to `dist/styles/` by the `copyThemeCss` closeBundle plugin (Vite lib mode won't emit it otherwise - see [docs/learnings.md](docs/learnings.md)).
 - Published to public npm as `@pziel/pureui` (ADR-004, supersedes ADR-001). Apps depend on a registry version, never a `file:` link or a vendored tarball.
-- `crates/pure-delta-update` (ADR-006) and `crates/pure-logging` (ADR-009) are outside the npm package (`files: ["dist"]`) and outside Vitest (`test.exclude`), tsc (`include` is `src`/`config`) and Biome (their `target/` is gitignored). Test each with `cargo test` in the crate dir (PowerShell on this Windows checkout). Their dependency requirements must resolve to the versions already in the apps' `Cargo.lock` (`reqwest 0.13` with `rustls-no-provider`, the one `tauri-plugin-updater` pulls; `sha2 0.10`, `base64 0.22`; `tauri-plugin-log 2`, `log 0.4`, `chrono 0.4` with only `clock`), so an app never gets a duplicate crate. Release = bump `version` in its `Cargo.toml`, commit, push, then tag `<crate>-vX.Y.Z` (`pure-delta-update-vX.Y.Z`, `pure-logging-vX.Y.Z`) and push the tag; apps pin that tag.
+- `crates/pure-delta-update` (ADR-006), `crates/pure-logging` (ADR-009) and `crates/pure-patchgen` (ADR-010) are outside the npm package (`files: ["dist"]`) and outside Vitest (`test.exclude`), tsc (`include` is `src`/`config`) and Biome (their `target/` is gitignored). Test each with `cargo test` in the crate dir (PowerShell on this Windows checkout). Their dependency requirements must resolve to the versions already in the apps' `Cargo.lock` (`reqwest 0.13` with `rustls-no-provider`, the one `tauri-plugin-updater` pulls; `sha2 0.10`, `base64 0.22`; `tauri-plugin-log 2`, `log 0.4`, `chrono 0.4` with only `clock`), so an app never gets a duplicate crate. Release = bump `version` in its `Cargo.toml`, commit, push, then tag `<crate>-vX.Y.Z` (`pure-delta-update-vX.Y.Z`, `pure-logging-vX.Y.Z`) and push the tag; apps pin that tag. `pure-patchgen` is a CI binary run by `tauri-release.yml`, not an app dependency, so the `Cargo.lock` version rule does not apply to it; its release is the tag `pure-patchgen-vX.Y.Z` plus a bump of `PATCHGEN_TAG` in that workflow, which every app picks up through `@main`.
 - `pure-logging` logs with `target: config.target`, and apps set `LogConfig.target` to their own `module_path!()`: a record emitted under the crate's own target (`pure_logging`) would fall outside `level_for("<app>_lib")` (frontend `debug` lines dropped) and change the `[<target>]` line text.
 
 ## Shared app logic (TS)

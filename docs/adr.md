@@ -143,3 +143,22 @@ depend on the record target; a record emitted under `pure_logging` would change 
 and drop frontend `debug` lines. A Tauri plugin wrapper or a returned `Builder` were rejected:
 the first adds a second plugin name, the second leaves the error and starting-line code copied in
 each app. The accepted cost is a second git dependency on this repo per app.
+
+## ADR-010: Host the delta patch generator in this repo (`crates/pure-patchgen`), pinned by tag in `tauri-release.yml`
+
+**Context:** Each app carried a copy of `src-tauri/patchgen`, the CLI that the `deltas` job of
+`tauri-release.yml` ran to write the bsdiff patches and `deltas.json`. The 4 copies had drifted:
+`pureplayer` also wrote the legacy `target`/`file` keys its `<= 0.3.4` clients read, and the
+tests differed per app.
+
+**Decision:** A third crate under `crates/` (ADR-006 pattern), bin-only, binary `pure-patchgen`,
+released by its own `pure-patchgen-vX.Y.Z` tag. `tauri-release.yml` installs it with
+`cargo install --git ... --tag "$PATCHGEN_TAG" --locked pure-patchgen` (tag pinned in the job
+`env`) and runs it. The legacy keys sit behind the `--legacy-keys` flag, turned on by the
+`legacy-delta-keys` workflow input that only `pureplayer` passes.
+
+**Why:** The workflow is owned here, so the pin lives in one place instead of 4 callers, and a schema
+change lands in one crate. A checkout of this repo + `cargo run` was rejected: it adds a checkout and
+ties each run to `@main` code, not a tag. A free-form args input was rejected: one boolean flag is
+typed and self-documenting. The accepted cost is about one minute of `cargo install` per release with
+a base, and a `PATCHGEN_TAG` bump for every crate fix.
