@@ -187,6 +187,11 @@ export type {
   TwoSectionColors,
 } from "@/lib/theme/overrides";
 export { applyDefaults, diffOverrides } from "@/lib/theme/overrides";
+export type { FlatThemeColors } from "@/lib/theme/parse-colors";
+export {
+  parseFlatThemeColors,
+  parseThemeColors,
+} from "@/lib/theme/parse-colors";
 export type {
   AppTokenName,
   DefaultThemeColors,
