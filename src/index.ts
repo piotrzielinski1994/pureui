@@ -181,8 +181,17 @@ export {
   createDialogFolderPicker,
   createNoopFolderPicker,
 } from "@/lib/tauri/folder-picker";
-export type { LogSink, LogSinkLevel } from "@/lib/tauri/log-sink";
-export { createNoopLogSink } from "@/lib/tauri/log-sink";
+export type {
+  LogInvoke,
+  LogSink,
+  LogSinkLevel,
+  PluginLogWriters,
+} from "@/lib/tauri/log-sink";
+export {
+  createInvokeLogSink,
+  createNoopLogSink,
+  createPluginLogSink,
+} from "@/lib/tauri/log-sink";
 export { applyThemeVars } from "@/lib/theme/apply-vars";
 export { cycleThemeMode } from "@/lib/theme/cycle-mode";
 export type {
