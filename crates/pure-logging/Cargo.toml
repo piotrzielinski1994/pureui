@@ -1,6 +1,6 @@
 [package]
 name = "pure-logging"
-version = "0.1.0"
+version = "0.2.0"
 description = "Per-launch log file and tauri-plugin-log setup shared by the pure* Tauri apps"
 authors = ["Piotr Zieliński"]
 edition = "2021"
@@ -15,4 +15,5 @@ name = "pure_logging"
 tauri = { version = "2", default-features = false }
 tauri-plugin-log = "2"
 log = "0.4"
+serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
