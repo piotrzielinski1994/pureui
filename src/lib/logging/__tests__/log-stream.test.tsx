@@ -367,3 +367,62 @@ describe("createPluginLogStream with a history reader (F9 AC-006..AC-009)", () =
       .toEqualTypeOf<ReadLogHistory | undefined>();
   });
 });
+
+describe("createPluginLogStream live copies of history records", () => {
+  it("should deliver a history record once if its live copy arrives after the read", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    history.resolve([rec("H1"), rec("L1")]);
+    await flush();
+    plugin.emit("L1");
+    plugin.emit("L2");
+
+    expect(delivered(onLine)).toEqual([rec("H1"), rec("L1"), rec("L2")]);
+  });
+
+  it("should deliver held records and their later live copies once if the history already holds them", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    plugin.emit("L1");
+    history.resolve([rec("A"), rec("L1"), rec("L2")]);
+    await flush();
+    plugin.emit("L2");
+    plugin.emit("L3");
+
+    expect(delivered(onLine)).toEqual([
+      rec("A"),
+      rec("L1"),
+      rec("L2"),
+      rec("L3"),
+    ]);
+  });
+
+  it("should deliver a later live record with history text if a new live record came first", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    history.resolve([rec("H1")]);
+    await flush();
+    plugin.emit("L1");
+    plugin.emit("H1");
+
+    expect(delivered(onLine)).toEqual([rec("H1"), rec("L1"), rec("H1")]);
+  });
+});
