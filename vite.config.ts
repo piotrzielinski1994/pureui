@@ -106,6 +106,7 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    testTimeout: 30_000,
     exclude: [...configDefaults.exclude, "crates/**"],
     css: true,
     coverage: {

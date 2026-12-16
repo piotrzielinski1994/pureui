@@ -145,6 +145,12 @@ export {
   installBrowserDefaultGuards,
   isReservedBrowserShortcut,
 } from "@/lib/browser/browser-defaults";
+export type {
+  AppLog,
+  AppLogLevel,
+  AppLogOptions,
+} from "@/lib/logging/app-log";
+export { createAppLog } from "@/lib/logging/app-log";
 export type { LogLevel, LogLine } from "@/lib/logging/log-line";
 export { parseLogLine } from "@/lib/logging/log-line";
 export type {
