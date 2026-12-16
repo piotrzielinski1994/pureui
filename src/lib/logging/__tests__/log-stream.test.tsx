@@ -2,12 +2,14 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import {
   createNoopLogStream,
   createPluginLogStream,
+  type LogRecord,
   type LogStream,
+  type ReadLogHistory,
   useLogStream,
 } from "@/index";
 
@@ -143,5 +145,225 @@ describe("useLogStream (F2 AC-011)", () => {
       unmount();
     }).not.toThrow();
     await flush();
+  });
+});
+
+function fakePlugin() {
+  const unlisten = vi.fn();
+  let deliver: (record: LogRecord) => void = () => {};
+  const attachLogger = vi.fn(async (callback: (record: LogRecord) => void) => {
+    deliver = callback;
+    return unlisten;
+  });
+  return {
+    attachLogger,
+    unlisten,
+    emit: (message: string, level = 3) => deliver({ message, level }),
+  };
+}
+
+function deferredHistory() {
+  let resolveRead: (records: LogRecord[]) => void = () => {};
+  let rejectRead: (error: unknown) => void = () => {};
+  const readHistory = vi.fn(
+    () =>
+      new Promise<LogRecord[]>((resolve, reject) => {
+        resolveRead = resolve;
+        rejectRead = reject;
+      }),
+  );
+  return {
+    readHistory,
+    resolve: (records: LogRecord[]) => resolveRead(records),
+    reject: (error: unknown) => rejectRead(error),
+  };
+}
+
+function rec(message: string, level = 3): LogRecord {
+  return { message, level };
+}
+
+function delivered(onLine: ReturnType<typeof vi.fn>) {
+  return onLine.mock.calls.map(([message, level]) => ({ message, level }));
+}
+
+describe("createPluginLogStream with a history reader (F9 AC-006..AC-009)", () => {
+  const rejections: unknown[] = [];
+  const onRejection = (reason: unknown) => {
+    rejections.push(reason);
+  };
+
+  afterEach(() => {
+    process.off("unhandledRejection", onRejection);
+    rejections.length = 0;
+  });
+
+  // behavior: TC-006
+  it("should deliver the history first, then the held live records without the overlap, then later live records if live records arrive during the read", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    plugin.emit("L1");
+    plugin.emit("L2");
+    await flush();
+
+    expect(onLine).not.toHaveBeenCalled();
+
+    history.resolve([rec("H1"), rec("H2", 5), rec("L1")]);
+    await flush();
+    plugin.emit("L3");
+    await flush();
+
+    expect(delivered(onLine)).toEqual([
+      rec("H1"),
+      rec("H2", 5),
+      rec("L1"),
+      rec("L2"),
+      rec("L3"),
+    ]);
+    expect(history.readHistory).toHaveBeenCalledTimes(1);
+  });
+
+  // behavior: TC-006
+  it("should deliver the history then pass live records straight through if no live record arrived during the read", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    history.resolve([rec("H1", 4)]);
+    await flush();
+    plugin.emit("L1");
+
+    expect(delivered(onLine)).toEqual([rec("H1", 4), rec("L1")]);
+  });
+
+  // behavior: TC-006
+  it("should deliver both records if a held record has the same text as the last history record but another level", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    plugin.emit("A", 3);
+    history.resolve([rec("H1"), rec("A", 5)]);
+    await flush();
+
+    expect(delivered(onLine)).toEqual([rec("H1"), rec("A", 5), rec("A", 3)]);
+  });
+
+  // behavior: TC-007
+  it("should drop only the overlapping run if the same text repeats in the history and the held records", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    plugin.emit("X");
+    plugin.emit("X");
+    plugin.emit("X");
+    history.resolve([rec("H"), rec("X"), rec("X")]);
+    await flush();
+
+    expect(delivered(onLine)).toEqual([rec("H"), rec("X"), rec("X"), rec("X")]);
+  });
+
+  // behavior: TC-008
+  it("should deliver the held and later live records and let no error escape if the history read rejects", async () => {
+    process.on("unhandledRejection", onRejection);
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    const unsubscribe = await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    plugin.emit("L1");
+    await flush();
+
+    expect(onLine).not.toHaveBeenCalled();
+
+    history.reject(new Error("log history read failed"));
+    await flush();
+    plugin.emit("L2");
+    await flush();
+
+    expect(history.readHistory).toHaveBeenCalledTimes(1);
+    expect(typeof unsubscribe).toBe("function");
+    expect(delivered(onLine)).toEqual([rec("L1"), rec("L2")]);
+    expect(rejections).toEqual([]);
+  });
+
+  // behavior: TC-008 (edge: reader throws synchronously)
+  it("should deliver the held and later live records and let no error escape if the history reader throws synchronously", async () => {
+    process.on("unhandledRejection", onRejection);
+    const plugin = fakePlugin();
+    const readHistory = vi.fn<ReadLogHistory>(() => {
+      throw new Error("invoke unavailable");
+    });
+    const onLine = vi.fn();
+
+    const subscribed = createPluginLogStream(
+      plugin.attachLogger,
+      readHistory,
+    ).subscribe(onLine);
+    const unsubscribe = await subscribed;
+    plugin.emit("L1");
+    await flush();
+    plugin.emit("L2");
+    await flush();
+
+    expect(readHistory).toHaveBeenCalledTimes(1);
+    expect(typeof unsubscribe).toBe("function");
+    expect(delivered(onLine)).toEqual([rec("L1"), rec("L2")]);
+    expect(rejections).toEqual([]);
+  });
+
+  // behavior + side-effect-contract: TC-009 (plugin unlisten must run)
+  it("should never call onLine again and run the plugin unlisten once if unsubscribed before the history resolves", async () => {
+    const plugin = fakePlugin();
+    const history = deferredHistory();
+    const onLine = vi.fn();
+
+    const unsubscribe = await createPluginLogStream(
+      plugin.attachLogger,
+      history.readHistory,
+    ).subscribe(onLine);
+    plugin.emit("held");
+    unsubscribe();
+    history.resolve([rec("H1")]);
+    await flush();
+    plugin.emit("late");
+    await flush();
+
+    expect(onLine).not.toHaveBeenCalled();
+    expect(plugin.unlisten).toHaveBeenCalledTimes(1);
+  });
+
+  // behavior: TC-011 (type surface, checked by `npm run typecheck`)
+  it("should accept a history reader as the second argument and export LogRecord and ReadLogHistory if imported from the package root", () => {
+    expectTypeOf<LogRecord>().toEqualTypeOf<{
+      message: string;
+      level: number;
+    }>();
+    expectTypeOf<ReadLogHistory>().toEqualTypeOf<() => Promise<LogRecord[]>>();
+    expectTypeOf(createPluginLogStream)
+      .parameter(1)
+      .toEqualTypeOf<ReadLogHistory | undefined>();
   });
 });

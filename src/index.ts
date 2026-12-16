@@ -161,7 +161,12 @@ export {
   filterLogLines,
   highlightLogSearch,
 } from "@/lib/logging/log-search";
-export type { AttachLogger, LogStream } from "@/lib/logging/log-stream";
+export type {
+  AttachLogger,
+  LogRecord,
+  LogStream,
+  ReadLogHistory,
+} from "@/lib/logging/log-stream";
 export {
   createNoopLogStream,
   createPluginLogStream,
