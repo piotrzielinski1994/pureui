@@ -251,6 +251,11 @@ export type {
   UpdateToastSink,
 } from "@/lib/updater/show-update-toast";
 export { showUpdateToast } from "@/lib/updater/show-update-toast";
+export type { TauriUpdateDeps } from "@/lib/updater/tauri-update-controller";
+export {
+  createTauriUpdateController,
+  isMobilePlatform,
+} from "@/lib/updater/tauri-update-controller";
 export { UpdateChecker } from "@/lib/updater/update-checker";
 export type {
   UpdateController,
